@@ -31,6 +31,10 @@ class Button extends BaseField
 
     protected ?string $emit = null;
 
+    protected ?string $icon = null;
+
+    protected bool $iconSet = false;
+
     public function label(string|HtmlString $label): static
     {
         if ($label instanceof HtmlString) {
@@ -79,6 +83,19 @@ class Button extends BaseField
         $this->emit = $event;
 
         return $this;
+    }
+
+    public function icon(?string $name): static
+    {
+        $this->icon = $name === '' ? null : $name;
+        $this->iconSet = true;
+
+        return $this;
+    }
+
+    protected function resolvedIcon(): ?string
+    {
+        return $this->icon;
     }
 
     public function cancelLabel(string $label): static
@@ -143,6 +160,7 @@ class Button extends BaseField
             'labelExpression' => $this->labelExpression,
             'disabledIf' => $this->disabledIf,
             'emit' => $this->emit,
+            'icon' => $this->resolvedIcon(),
         ]));
     }
 }

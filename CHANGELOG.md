@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.0 - 2026-11-30
+* `->icon('archive')` on a `Button`, `Submit` or `DeleteButton` sends `icon`, the name of an icon the renderer
+  resolves. `buttons.submit_icon` in `config/form-builder.php` gives every `Submit` that icon. A submit button's own
+  `->icon()` wins, and `->icon(null)` drops it for that button. The default, `null`, sends nothing new.
+* `SCHEMA_VERSION` is now `1.20`.
+
 ## 1.25.0 - 2026-11-23
 * `dates.marked_dates_route` in `config/form-builder.php` sends that route's URL as `markedDatesUrl` for every `Date`
   and `DateTime` field. A field's own `->markedDatesUrl()` wins, and `->markedDatesUrl(null)` turns it off for that

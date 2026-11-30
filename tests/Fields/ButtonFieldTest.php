@@ -112,3 +112,28 @@ it('refuses an event on a button that never emits', function (Closure $button) {
     'delete button' => [fn () => DeleteButton::make()->emit('removed')],
     'button with a delete url' => [fn () => Button::make('remove')->deleteUrl('/items/1')->emit('removed')],
 ])->throws(InvalidArgumentException::class);
+
+it('sends the icon of a button', function () {
+    expect(Button::make('archive')->icon('archive')->toSchema()['icon'])->toBe('archive')
+        ->and(DeleteButton::make()->icon('trash-2')->toSchema()['icon'])->toBe('trash-2')
+        ->and(Button::make('plain')->toSchema())->not->toHaveKey('icon');
+});
+
+it('gives a submit button the app-wide submit icon', function () {
+    config()->set('form-builder.buttons.submit_icon', 'save');
+
+    expect(Submit::make()->toSchema()['icon'])->toBe('save')
+        ->and(Button::make('other')->toSchema())->not->toHaveKey('icon');
+});
+
+it('lets a submit button override or drop the app-wide submit icon', function () {
+    config()->set('form-builder.buttons.submit_icon', 'save');
+
+    expect(Submit::make()->icon('send')->toSchema()['icon'])->toBe('send')
+        ->and(Submit::make()->icon(null)->toSchema())->not->toHaveKey('icon')
+        ->and(Submit::make()->icon('')->toSchema())->not->toHaveKey('icon');
+});
+
+it('sends no submit icon without an app-wide default', function () {
+    expect(Submit::make()->toSchema())->not->toHaveKey('icon');
+});

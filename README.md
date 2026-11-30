@@ -96,6 +96,13 @@ that does not exist, or a route that needs parameters, throws an `InvalidArgumen
 day, an array takes `from`, an optional `to`, `variant` and `label`. Calling it again adds to the list. Marked days stay
 selectable; to block a day use `->disabledDates()`.
 
+## Button icons
+
+`->icon('archive')` on a `Button`, `Submit` or `DeleteButton` sends `icon`: the name of an icon the renderer resolves
+itself, so the schema stays JSON. `'buttons' => ['submit_icon' => 'save']` in `config/form-builder.php` gives every
+`Submit` that icon. A submit button's own `->icon()` wins, and `->icon(null)` drops the icon for that button. The
+default, `null`, sends nothing new.
+
 ## Classes on a field
 
 `->wrapperClass()` replaces the classes of the wrapper around a field's label, control, help and error. `->class()` is
