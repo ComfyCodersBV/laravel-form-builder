@@ -18,6 +18,17 @@ class Submit extends Button
         ));
     }
 
+    protected function resolvedIcon(): ?string
+    {
+        if ($this->iconSet) {
+            return $this->icon;
+        }
+
+        $default = config('form-builder.buttons.submit_icon');
+
+        return is_string($default) && $default !== '' ? $default : null;
+    }
+
     public function toSchema(): array
     {
         $this->label ??= trans('form-builder::buttons.save');

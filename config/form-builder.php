@@ -57,6 +57,10 @@ return [
         'label_attributes' => false,
     ],
 
+    'buttons' => [
+        'submit_icon' => null,
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Money
