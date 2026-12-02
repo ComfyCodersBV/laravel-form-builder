@@ -121,8 +121,8 @@ Password::make('password')
 
 ## Form requests
 
-`getRules()` puts `bail` and `exclude_*` first, then `required`, `nullable` and `sometimes`, then the other rules of a
-field, in the order they were added. So `->required()->rules(['string'])` reports "is required" for an empty field,
+`getRules()` and the schema `rules` put `bail` and `exclude_*` first, then the presence rules (`required`, every
+`required_*`, `filled`, `nullable` and `sometimes`), then the other rules of a field, in the order they were added. So `->required()->rules(['string'])` reports "is required" for an empty field,
 not the `string` message.
 
 `TranquilTools\FormBuilder\Concerns\UsesForm` builds the form once and answers both `rules()` and `attributes()` of a

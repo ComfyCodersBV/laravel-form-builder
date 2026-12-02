@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use TranquilTools\FormBuilder\Fields\DateTime;
 use TranquilTools\FormBuilder\Fields\Radio;
+use TranquilTools\FormBuilder\Fields\Repeater;
 use TranquilTools\FormBuilder\Fields\Section;
 use TranquilTools\FormBuilder\Fields\Select;
 use TranquilTools\FormBuilder\Fields\Text;
@@ -45,6 +47,41 @@ it('reports the required message for an empty required field', function () {
     $validator = validator(['title' => null], $config->getRules());
 
     expect($validator->errors()->first('title'))->toBe(__('validation.required', ['attribute' => 'title']));
+});
+
+it('keeps bail and exclusions in front and moves conditional presence rules after them', function () {
+    $rule = new class implements ValidationRule
+    {
+        public function validate(string $attribute, mixed $value, Closure $fail): void {}
+    };
+
+    $config = FormConfig::make([
+        Text::make('reference')->rules(['string', $rule, 'required_if:kind,other', 'exclude_unless:kind,other', 'bail']),
+        Text::make('note')->rules(['string', 'filled']),
+        Text::make('excluded_code')->rules(['excluded_custom', 'nullable']),
+    ]);
+
+    expect($config->getRules())->toBe([
+        'reference' => ['exclude_unless:kind,other', 'bail', 'required_if:kind,other', 'string', $rule],
+        'note' => ['filled', 'string'],
+        'excluded_code' => ['nullable', 'excluded_custom'],
+    ]);
+});
+
+it('orders the rules of fields inside a repeater', function () {
+    $config = FormConfig::make([
+        Repeater::make('lines')->fields([
+            Text::make('description')->required()->rules(['string']),
+        ]),
+    ]);
+
+    expect($config->getRules()['lines.*.description'])->toBe(['required', 'string']);
+});
+
+it('sends the presence rule first in the field schema', function () {
+    $schema = Text::make('title')->required()->rules(['string', 'max:255'])->toSchema();
+
+    expect($schema['rules'])->toBe(['required', 'string', 'max:255']);
 });
 
 it('skips fields without a name in the rules', function () {

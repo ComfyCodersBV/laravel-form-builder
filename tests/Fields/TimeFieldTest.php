@@ -45,8 +45,8 @@ it('is nullable and clearable unless required', function () {
     $schema = Time::make('at')->required()->toSchema();
 
     expect($schema['rules'])->toBe([
-        'date_format:H:i',
         'required',
+        'date_format:H:i',
     ])
         ->and($schema['clearable'])->toBeFalse();
 });
