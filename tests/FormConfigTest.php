@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -58,12 +57,14 @@ it('keeps bail and exclusions in front and moves conditional presence rules afte
     $config = FormConfig::make([
         Text::make('reference')->rules(['string', $rule, 'required_if:kind,other', 'exclude_unless:kind,other', 'bail']),
         Text::make('note')->rules(['string', 'filled']),
+        Select::make('options')->rules(['array', 'required_array_keys:a']),
         Text::make('excluded_code')->rules(['excluded_custom', 'nullable']),
     ]);
 
     expect($config->getRules())->toBe([
         'reference' => ['exclude_unless:kind,other', 'bail', 'required_if:kind,other', 'string', $rule],
         'note' => ['filled', 'string'],
+        'options' => ['array', 'required_array_keys:a'],
         'excluded_code' => ['nullable', 'excluded_custom'],
     ]);
 });

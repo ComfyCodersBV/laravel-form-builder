@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace TranquilTools\FormBuilder\Rules;
 
+use Illuminate\Support\Str;
+
 final class RuleOrder
 {
     private const PRESENCE_RULES = [
@@ -11,6 +13,17 @@ final class RuleOrder
         'nullable',
         'required',
         'sometimes',
+    ];
+
+    private const CONDITIONAL_REQUIRED_RULES = [
+        'required_if',
+        'required_if_accepted',
+        'required_if_declined',
+        'required_unless',
+        'required_with',
+        'required_with_all',
+        'required_without',
+        'required_without_all',
     ];
 
     public static function presenceFirst(mixed $rules): mixed
@@ -44,6 +57,7 @@ final class RuleOrder
             return false;
         }
 
-        return in_array($rule, self::PRESENCE_RULES, true) || str_starts_with($rule, 'required_');
+        return in_array($rule, self::PRESENCE_RULES, true)
+            || in_array(Str::before($rule, ':'), self::CONDITIONAL_REQUIRED_RULES, true);
     }
 }
