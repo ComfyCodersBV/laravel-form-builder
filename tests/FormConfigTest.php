@@ -25,6 +25,28 @@ it('collects rules keyed by field name', function () {
     ]);
 });
 
+it('puts the presence rule first so an empty required field reports required', function () {
+    $config = FormConfig::make([
+        Text::make('title')->required()->rules(['string', 'max:255']),
+        Text::make('subtitle')->rules(['string'])->rules(['nullable']),
+    ]);
+
+    expect($config->getRules())->toBe([
+        'title' => ['required', 'string', 'max:255'],
+        'subtitle' => ['nullable', 'string'],
+    ]);
+});
+
+it('reports the required message for an empty required field', function () {
+    $config = FormConfig::make([
+        Text::make('title')->required()->rules(['string', 'max:255']),
+    ]);
+
+    $validator = validator(['title' => null], $config->getRules());
+
+    expect($validator->errors()->first('title'))->toBe(__('validation.required', ['attribute' => 'title']));
+});
+
 it('skips fields without a name in the rules', function () {
     $config = FormConfig::make([
         Text::make('title')->rules(['required']),

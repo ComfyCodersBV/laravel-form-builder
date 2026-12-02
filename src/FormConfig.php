@@ -476,7 +476,23 @@ class FormConfig implements JsonSerializable
             $rules = array_merge($rules, $field->validationRules());
         }
 
-        return $rules;
+        return array_map(fn (mixed $fieldRules): mixed => $this->presenceRulesFirst($fieldRules), $rules);
+    }
+
+    private function presenceRulesFirst(mixed $rules): mixed
+    {
+        if (! is_array($rules) || ! array_is_list($rules)) {
+            return $rules;
+        }
+
+        $leading = array_filter($rules, fn (mixed $rule): bool => is_string($rule) && ($rule === 'bail' || str_starts_with($rule, 'exclude')));
+        $presence = array_filter($rules, fn (mixed $rule): bool => in_array($rule, ['required', 'nullable', 'sometimes'], true));
+
+        return [
+            ...array_values($leading),
+            ...array_values($presence),
+            ...array_values(array_diff_key($rules, $leading, $presence)),
+        ];
     }
 
     /**
