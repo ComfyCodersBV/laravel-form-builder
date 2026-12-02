@@ -11,6 +11,7 @@ use Illuminate\Support\Traits\Macroable;
 use Illuminate\Validation\Rules\RequiredIf;
 use InvalidArgumentException;
 use JsonSerializable;
+use TranquilTools\FormBuilder\Rules\RuleOrder;
 
 /**
  * @phpstan-consistent-constructor
@@ -508,7 +509,7 @@ abstract class BaseField implements JsonSerializable
             'default' => $this->default,
             'label' => $this->label,
             'name' => $this->getName(),
-            'rules' => array_values(array_filter($this->getRules(), 'is_string')),
+            'rules' => array_values(array_filter(RuleOrder::presenceFirst($this->getRules()), 'is_string')),
             'type' => $this->type,
         ];
 

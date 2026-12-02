@@ -13,6 +13,7 @@ use JsonSerializable;
 use TranquilTools\FormBuilder\Fields\BaseField;
 use TranquilTools\FormBuilder\Fields\Radio;
 use TranquilTools\FormBuilder\Fields\Section;
+use TranquilTools\FormBuilder\Rules\RuleOrder;
 
 /**
  * @phpstan-consistent-constructor
@@ -476,7 +477,7 @@ class FormConfig implements JsonSerializable
             $rules = array_merge($rules, $field->validationRules());
         }
 
-        return $rules;
+        return array_map(fn (mixed $fieldRules): mixed => RuleOrder::presenceFirst($fieldRules), $rules);
     }
 
     /**

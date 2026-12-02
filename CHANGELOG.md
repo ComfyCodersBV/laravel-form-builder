@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.1 - 2026-12-02
+* `getRules()` and the `rules` in a field's schema put the presence rules (`required`, every conditional `required_*` rule, `filled`,
+  `nullable` and `sometimes`) in front of a field's other rules, after `bail` and `exclude_*`. The other rules keep the
+  order they were added in. `->required()->rules(['string'])` gave `['string', 'required']`, so an empty required field
+  reported the `string` message instead of "is required". Code that asserts the exact rule order sees the new order.
+
 ## 1.26.0 - 2026-11-30
 * `->icon('archive')` on a `Button`, `Submit` or `DeleteButton` sends `icon`, the name of an icon the renderer
   resolves. `buttons.submit_icon` in `config/form-builder.php` gives every `Submit` that icon. A submit button's own

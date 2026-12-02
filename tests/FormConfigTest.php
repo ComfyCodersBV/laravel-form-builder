@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use TranquilTools\FormBuilder\Fields\DateTime;
 use TranquilTools\FormBuilder\Fields\Radio;
+use TranquilTools\FormBuilder\Fields\Repeater;
 use TranquilTools\FormBuilder\Fields\Section;
 use TranquilTools\FormBuilder\Fields\Select;
 use TranquilTools\FormBuilder\Fields\Text;
@@ -23,6 +24,65 @@ it('collects rules keyed by field name', function () {
         'title' => ['required', 'string'],
         'category_id' => ['nullable'],
     ]);
+});
+
+it('puts the presence rule first so an empty required field reports required', function () {
+    $config = FormConfig::make([
+        Text::make('title')->required()->rules(['string', 'max:255']),
+        Text::make('subtitle')->rules(['string'])->rules(['nullable']),
+    ]);
+
+    expect($config->getRules())->toBe([
+        'title' => ['required', 'string', 'max:255'],
+        'subtitle' => ['nullable', 'string'],
+    ]);
+});
+
+it('reports the required message for an empty required field', function () {
+    $config = FormConfig::make([
+        Text::make('title')->required()->rules(['string', 'max:255']),
+    ]);
+
+    $validator = validator(['title' => null], $config->getRules());
+
+    expect($validator->errors()->first('title'))->toBe(__('validation.required', ['attribute' => 'title']));
+});
+
+it('keeps bail and exclusions in front and moves conditional presence rules after them', function () {
+    $rule = new class implements ValidationRule
+    {
+        public function validate(string $attribute, mixed $value, Closure $fail): void {}
+    };
+
+    $config = FormConfig::make([
+        Text::make('reference')->rules(['string', $rule, 'required_if:kind,other', 'exclude_unless:kind,other', 'bail']),
+        Text::make('note')->rules(['string', 'filled']),
+        Select::make('options')->rules(['array', 'required_array_keys:a']),
+        Text::make('excluded_code')->rules(['excluded_custom', 'nullable']),
+    ]);
+
+    expect($config->getRules())->toBe([
+        'reference' => ['exclude_unless:kind,other', 'bail', 'required_if:kind,other', 'string', $rule],
+        'note' => ['filled', 'string'],
+        'options' => ['array', 'required_array_keys:a'],
+        'excluded_code' => ['nullable', 'excluded_custom'],
+    ]);
+});
+
+it('orders the rules of fields inside a repeater', function () {
+    $config = FormConfig::make([
+        Repeater::make('lines')->fields([
+            Text::make('description')->required()->rules(['string']),
+        ]),
+    ]);
+
+    expect($config->getRules()['lines.*.description'])->toBe(['required', 'string']);
+});
+
+it('sends the presence rule first in the field schema', function () {
+    $schema = Text::make('title')->required()->rules(['string', 'max:255'])->toSchema();
+
+    expect($schema['rules'])->toBe(['required', 'string', 'max:255']);
 });
 
 it('skips fields without a name in the rules', function () {
