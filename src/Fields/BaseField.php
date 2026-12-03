@@ -453,7 +453,8 @@ abstract class BaseField implements JsonSerializable
             ->merge($this->rules)
             ->flatten()
             ->unique()
-            ->toArray();
+            ->values()
+            ->all();
 
         return $this;
     }

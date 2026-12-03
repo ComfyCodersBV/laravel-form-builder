@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.3 - 2026-12-03
+* `rules()` returns its rules as a list again. After a rule was given twice, `getRules()` had gaps in its keys,
+  such as `[0 => 'numeric', 2 => 'nullable']`.
+
 ## 1.26.2 - 2026-12-03
 * `Number::minValue()`, `maxValue()` and `unsigned()` add `nullable` and `numeric` in front of their `min`/`max` rule.
   Without `numeric`, Laravel measured the length of the text, so `maxValue(150)` accepted 200. An empty optional
