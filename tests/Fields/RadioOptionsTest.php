@@ -67,6 +67,15 @@ it('recognises safe links', function (string $href, bool $safe) {
     ['javascript:alert(1)', false],
     ['vbscript:x', false],
     ['data:text/html,x', false],
+    'a tab inside the scheme' => ["java\tscript:alert(1)", false],
+    'a newline inside the scheme' => ["java\nscript:alert(1)", false],
+    'a leading form feed' => ["\x0cjavascript:alert(1)", false],
+    'a leading control character' => ["\x01javascript:alert(1)", false],
+    'only control characters' => ["\x01\t", false],
+    'a trailing control character' => ["javascript:alert(1)\x00", false],
+    'spaces, a tab and a newline' => ["  \tjava\nscript:alert(1)", false],
+    'a tab inside a safe link' => ["ht\ttps://example.com", true],
+    'a tab inside a path' => ["/units\t/1", true],
 ]);
 
 it('keeps a link target per option', function () {

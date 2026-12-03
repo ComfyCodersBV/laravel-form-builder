@@ -2,6 +2,15 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.4 - 2026-12-03
+* `Radio::isSafeHref()` drops control characters and spaces around a link and tabs and newlines inside it before
+  it checks the scheme, as a browser does. `"java\tscript:alert(1)"` and a link that starts with a form feed counted as
+  safe, so a radio link or option `href` from data could run JavaScript.
+* `File::current()` and the `url` of a current file on `Files` go through the same check. A `javascript:`, `vbscript:` or
+  `data:` url other than `data:image/` is left out, so the renderer shows no link that runs a script. A `File` drops
+  the current file, a `Files` entry keeps its name without the url.
+* `SafeHref::isSafe()` and `SafeHref::isSafeFileUrl()` hold the check. `Radio::isSafeHref()` stays and uses it.
+
 ## 1.26.3 - 2026-12-03
 * `rules()` returns its rules as a list again. After a rule was given twice, `getRules()` had gaps in its keys,
   such as `[0 => 'numeric', 2 => 'nullable']`.

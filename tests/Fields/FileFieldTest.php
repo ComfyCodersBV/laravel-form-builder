@@ -182,3 +182,59 @@ it('keeps the remove flag rules next to the file rules', function () {
 
     expect(array_keys($rules))->toBe(['remove_attachments', 'remove_attachments.*', 'attachments.*']);
 });
+
+it('drops a current file url a browser would run as a script', function (string $url) {
+    $schema = File::make('avatar')->current($url)->toSchema();
+
+    expect($schema)->not->toHaveKey('currentUrl')
+        ->and($schema)->not->toHaveKey('currentName');
+})->with([
+    'javascript' => ['javascript:alert(1)'],
+    'a tab inside the scheme' => ["java\tscript:alert(1)"],
+    'html data' => ['data:text/html,<script>alert(1)</script>'],
+    'html data after a control character' => ["\x0cdata:text/html,x"],
+    'a leading form feed' => ["\x0cjavascript:alert(1)"],
+]);
+
+it('keeps an image data url in any case', function () {
+    expect(File::make('avatar')->current('DATA:IMAGE/svg+xml;base64,PHN2Zz48L3N2Zz4=')->toSchema())
+        ->toHaveKey('currentUrl');
+});
+
+it('keeps a url given as a stringable on a current file', function () {
+    $schema = Files::make('attachments')
+        ->current([['key' => 'a', 'name' => 'a.pdf', 'url' => str('/files/a.pdf')]])
+        ->toSchema();
+
+    expect($schema['currentFiles'][0]['url'])->toBe('/files/a.pdf');
+});
+
+it('lists a current file without a url that is not text', function (mixed $url) {
+    $schema = Files::make('attachments')
+        ->current([['key' => 'a', 'name' => 'a.pdf', 'url' => $url]])
+        ->toSchema();
+
+    expect($schema['currentFiles'][0])->toBe(['key' => 'a', 'name' => 'a.pdf']);
+})->with([
+    'a list' => [['/files/a.pdf']],
+    'an object' => [new stdClass],
+]);
+
+it('keeps an image data url as the current file', function () {
+    expect(File::make('avatar')->current('data:image/png;base64,AAAA', 'avatar.png')->toSchema()['currentUrl'])
+        ->toBe('data:image/png;base64,AAAA');
+});
+
+it('lists a current file without a url a browser would run as a script', function () {
+    $schema = Files::make('attachments')
+        ->current([
+            ['key' => 'a', 'name' => 'a.pdf', 'url' => 'javascript:alert(1)'],
+            ['key' => 'b', 'name' => 'b.pdf', 'url' => '/files/b.pdf'],
+        ])
+        ->toSchema();
+
+    expect($schema['currentFiles'])->toBe([
+        ['key' => 'a', 'name' => 'a.pdf'],
+        ['key' => 'b', 'name' => 'b.pdf', 'url' => '/files/b.pdf'],
+    ]);
+});
