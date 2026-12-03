@@ -6,6 +6,7 @@ namespace TranquilTools\FormBuilder\Fields;
 
 use TranquilTools\FormBuilder\Fields\Traits\HasMultiple;
 use TranquilTools\FormBuilder\Fields\Traits\HasRemoveFlag;
+use TranquilTools\FormBuilder\SafeHref;
 
 class File extends BaseField
 {
@@ -27,7 +28,7 @@ class File extends BaseField
 
     public function current(?string $url, ?string $name = null): static
     {
-        if (is_null($url) || $url === '') {
+        if (is_null($url) || $url === '' || ! SafeHref::isSafeFileUrl($url)) {
             unset($this->attributes['currentUrl'], $this->attributes['currentName']);
 
             return $this;

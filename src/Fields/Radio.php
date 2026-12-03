@@ -7,6 +7,7 @@ namespace TranquilTools\FormBuilder\Fields;
 use TranquilTools\FormBuilder\Fields\Traits\HasInline;
 use TranquilTools\FormBuilder\Fields\Traits\HasOptions;
 use TranquilTools\FormBuilder\Fields\Traits\HasValue;
+use TranquilTools\FormBuilder\SafeHref;
 
 class Radio extends BaseField
 {
@@ -24,13 +25,6 @@ class Radio extends BaseField
     ];
 
     public const NEW_TAB = '_blank';
-
-    private const SAFE_SCHEMES = [
-        'http',
-        'https',
-        'mailto',
-        'tel',
-    ];
 
     protected string $type = 'radio';
 
@@ -117,19 +111,7 @@ class Radio extends BaseField
 
     public static function isSafeHref(mixed $href): bool
     {
-        if (! is_string($href) || trim($href) === '') {
-            return false;
-        }
-
-        $href = trim($href);
-
-        if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $href) !== 1) {
-            return true;
-        }
-
-        $scheme = strtolower(strstr($href, ':', true) ?: '');
-
-        return in_array($scheme, self::SAFE_SCHEMES, true);
+        return SafeHref::isSafe($href);
     }
 
     /**
