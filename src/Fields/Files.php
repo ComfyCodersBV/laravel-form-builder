@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TranquilTools\FormBuilder\Fields;
 
+use Stringable;
 use TranquilTools\FormBuilder\SafeHref;
 
 class Files extends File
@@ -104,14 +105,24 @@ class Files extends File
         return array_column($this->currentFiles, 'key');
     }
 
+    private function currentFileUrl(mixed $url): ?string
+    {
+        if (! is_string($url) && ! $url instanceof Stringable) {
+            return null;
+        }
+
+        $url = (string) $url;
+
+        return $url !== '' && SafeHref::isSafeFileUrl($url) ? $url : null;
+    }
+
     /**
      * @param  array{key?: int|string, name?: string, size?: int, url?: string}  $file
      * @return array{key: string, name: string, size?: int, url?: string}
      */
     private function describeCurrentFile(array $file, int|string $index): array
     {
-        $url = isset($file['url']) ? (string) $file['url'] : '';
-        $url = $url !== '' && SafeHref::isSafeFileUrl($url) ? $url : null;
+        $url = $this->currentFileUrl($file['url'] ?? null);
 
         $description = [
             'key' => (string) ($file['key'] ?? $index),

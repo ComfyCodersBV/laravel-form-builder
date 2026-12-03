@@ -209,6 +209,17 @@ it('keeps a url given as a stringable on a current file', function () {
     expect($schema['currentFiles'][0]['url'])->toBe('/files/a.pdf');
 });
 
+it('lists a current file without a url that is not text', function (mixed $url) {
+    $schema = Files::make('attachments')
+        ->current([['key' => 'a', 'name' => 'a.pdf', 'url' => $url]])
+        ->toSchema();
+
+    expect($schema['currentFiles'][0])->toBe(['key' => 'a', 'name' => 'a.pdf']);
+})->with([
+    'a list' => [['/files/a.pdf']],
+    'an object' => [new stdClass],
+]);
+
 it('keeps an image data url as the current file', function () {
     expect(File::make('avatar')->current('data:image/png;base64,AAAA', 'avatar.png')->toSchema()['currentUrl'])
         ->toBe('data:image/png;base64,AAAA');
