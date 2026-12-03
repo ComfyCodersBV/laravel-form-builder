@@ -192,7 +192,22 @@ it('drops a current file url a browser would run as a script', function (string 
     'javascript' => ['javascript:alert(1)'],
     'a tab inside the scheme' => ["java\tscript:alert(1)"],
     'html data' => ['data:text/html,<script>alert(1)</script>'],
+    'html data after a control character' => ["\x0cdata:text/html,x"],
+    'a leading form feed' => ["\x0cjavascript:alert(1)"],
 ]);
+
+it('keeps an image data url in any case', function () {
+    expect(File::make('avatar')->current('DATA:IMAGE/svg+xml;base64,PHN2Zz48L3N2Zz4=')->toSchema())
+        ->toHaveKey('currentUrl');
+});
+
+it('keeps a url given as a stringable on a current file', function () {
+    $schema = Files::make('attachments')
+        ->current([['key' => 'a', 'name' => 'a.pdf', 'url' => str('/files/a.pdf')]])
+        ->toSchema();
+
+    expect($schema['currentFiles'][0]['url'])->toBe('/files/a.pdf');
+});
 
 it('keeps an image data url as the current file', function () {
     expect(File::make('avatar')->current('data:image/png;base64,AAAA', 'avatar.png')->toSchema()['currentUrl'])

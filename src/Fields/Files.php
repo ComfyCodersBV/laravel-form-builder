@@ -110,7 +110,8 @@ class Files extends File
      */
     private function describeCurrentFile(array $file, int|string $index): array
     {
-        $url = isset($file['url']) && $file['url'] !== '' && SafeHref::isSafeFileUrl($file['url']) ? (string) $file['url'] : null;
+        $url = isset($file['url']) ? (string) $file['url'] : '';
+        $url = $url !== '' && SafeHref::isSafeFileUrl($url) ? $url : null;
 
         $description = [
             'key' => (string) ($file['key'] ?? $index),
