@@ -82,6 +82,6 @@ it('still requires a bounded required field', function () {
 });
 
 it('keeps a numeric rule of its own once', function () {
-    expect(array_values(Number::make('age')->rules('numeric')->maxValue(150)->rules('numeric')->getRules()))
+    expect(Number::make('age')->rules('numeric')->maxValue(150)->rules('numeric')->getRules())
         ->toBe(['numeric', 'nullable', 'max:150']);
 });
