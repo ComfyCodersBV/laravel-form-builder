@@ -15,6 +15,7 @@ class Number extends BaseField
     public function minValue(int|float $value): static
     {
         $this->attributes['min'] = $value;
+        $this->addNumericRules();
         $this->rules[] = 'min:'.$value;
 
         return $this;
@@ -23,9 +24,19 @@ class Number extends BaseField
     public function maxValue(int|float $value): static
     {
         $this->attributes['max'] = $value;
+        $this->addNumericRules();
         $this->rules[] = 'max:'.$value;
 
         return $this;
+    }
+
+    protected function addNumericRules(): void
+    {
+        foreach (['nullable', 'numeric'] as $rule) {
+            if (! in_array($rule, $this->rules, true)) {
+                $this->rules[] = $rule;
+            }
+        }
     }
 
     public function step(int|float|string $step = 1): static

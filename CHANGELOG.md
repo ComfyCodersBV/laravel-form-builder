@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.2 - 2026-12-03
+* `Number::minValue()`, `maxValue()` and `unsigned()` add `nullable` and `numeric` in front of their `min`/`max` rule.
+  Without `numeric`, Laravel measured the length of the text, so `maxValue(150)` accepted 200. An empty optional
+  field still passes, and a `required()` field still needs a value.
+
 ## 1.26.1 - 2026-12-02
 * `getRules()` and the `rules` in a field's schema put the presence rules (`required`, every conditional `required_*` rule, `filled`,
   `nullable` and `sometimes`) in front of a field's other rules, after `bail` and `exclude_*`. The other rules keep the
