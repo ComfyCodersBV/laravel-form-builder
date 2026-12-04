@@ -14,6 +14,8 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   time in the field's timezone instead of the application timezone. The rule runs on the submitted value, before it
   moves to the application timezone, so `minDate('2026-10-12 09:00')` means 09:00 on the field's wall clock and
   `2026-10-12T09:00:00+02:00` passes in `Europe/Amsterdam`. Without a field timezone nothing changes.
+* Calling `min()` or `max()` on a `Time` field again replaces its `after_or_equal:` or `before_or_equal:` rule in place
+  instead of adding a second one, so the last bound wins and the order of the rules stays the same.
 
 ## 1.26.6 - 2026-12-04
 * The `recaptcha` rule is implicit, as the validator extension and as `RecaptchaRule` (`$implicit = true`). A form with a

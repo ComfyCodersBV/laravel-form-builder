@@ -21,16 +21,14 @@ class Time extends BaseField
 
     public function min(string $time): static
     {
-        $this->attributes['min'] = $time;
-        $this->rules[] = 'after_or_equal:'.$time;
+        $this->replaceBoundRule('min', 'after_or_equal:', $time);
 
         return $this;
     }
 
     public function max(string $time): static
     {
-        $this->attributes['max'] = $time;
-        $this->rules[] = 'before_or_equal:'.$time;
+        $this->replaceBoundRule('max', 'before_or_equal:', $time);
 
         return $this;
     }
@@ -63,5 +61,21 @@ class Time extends BaseField
         $this->attributes['clearLabel'] ??= trans('form-builder::fields.clear');
 
         return parent::toSchema();
+    }
+
+    private function replaceBoundRule(string $attribute, string $prefix, string $time): void
+    {
+        $previousRule = isset($this->attributes[$attribute]) ? $prefix.$this->attributes[$attribute] : null;
+        $index = is_null($previousRule) ? false : array_search($previousRule, $this->rules, true);
+
+        $this->attributes[$attribute] = $time;
+
+        if ($index === false) {
+            $this->rules[] = $prefix.$time;
+
+            return;
+        }
+
+        $this->rules[$index] = $prefix.$time;
     }
 }

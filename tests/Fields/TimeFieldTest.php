@@ -80,3 +80,20 @@ it('validates against min and max', function () {
         ->and(timeIsValid($field, '07:45'))->toBeFalse()
         ->and(timeIsValid($field, '18:15'))->toBeFalse();
 });
+
+it('replaces the bound when min or max is called again', function () {
+    $field = Time::make('at')
+        ->min('09:00')
+        ->max('17:00')
+        ->min('08:00')
+        ->max('18:00');
+
+    expect($field->getRules())->toBe([
+        'nullable',
+        'date_format:H:i',
+        'after_or_equal:08:00',
+        'before_or_equal:18:00',
+    ])
+        ->and(timeIsValid($field, '08:30'))->toBeTrue()
+        ->and(timeIsValid($field, '17:30'))->toBeTrue();
+});
