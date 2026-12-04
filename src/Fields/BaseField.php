@@ -518,7 +518,15 @@ abstract class BaseField implements JsonSerializable
             $schema['markRequired'] = true;
         }
 
-        return array_merge($schema, $this->attributes);
+        return array_merge($schema, $this->schemaAttributes());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function schemaAttributes(): array
+    {
+        return $this->attributes;
     }
 
     private function schemaCondition(): ?string

@@ -214,14 +214,6 @@ class Select extends BaseField
 
     public function toSchema(): array
     {
-        if ($this->attributes['clearable'] ?? false) {
-            $this->attributes['clearLabel'] ??= trans('form-builder::fields.clear');
-        }
-
-        $this->attributes['searchPlaceholder'] ??= trans('form-builder::fields.search-placeholder');
-        $this->attributes['noResultsLabel'] ??= trans('form-builder::fields.no-results');
-        $this->attributes['choosePlaceholder'] ??= trans('form-builder::fields.choose-option');
-
         $schema = $this->optionsSchema(parent::toSchema());
 
         if (! isset($schema['searchUrl'])) {
@@ -239,6 +231,24 @@ class Select extends BaseField
         unset($schema['options'], $schema['optionOrder']);
 
         return $schema;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function schemaAttributes(): array
+    {
+        $attributes = parent::schemaAttributes();
+
+        if ($attributes['clearable'] ?? false) {
+            $attributes['clearLabel'] ??= trans('form-builder::fields.clear');
+        }
+
+        $attributes['searchPlaceholder'] ??= trans('form-builder::fields.search-placeholder');
+        $attributes['noResultsLabel'] ??= trans('form-builder::fields.no-results');
+        $attributes['choosePlaceholder'] ??= trans('form-builder::fields.choose-option');
+
+        return $attributes;
     }
 
     /**
