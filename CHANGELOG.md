@@ -7,6 +7,10 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   `Recaptcha` field now fails when `g-recaptcha-response` is missing or empty, with the `validation-failed` message.
   Before this Laravel skipped the rule for a missing or empty value, so a request without a token passed without any
   check. With `recaptcha.enabled` off a missing token still passes.
+* The `recaptcha` validator extension reports the message `RecaptchaRule::failureMessage()` returns, translated when
+  the form is validated. A missing secret key now shows `not-configured` instead of `validation-failed`, and the message
+  follows the locale of the request instead of the locale the application booted in. A `validation.recaptcha` line or a
+  custom message for the attribute still wins.
 
 ## 1.26.5 - 2026-12-04
 * `accept()` on a `Files` field, or on a `File` with `multiple()`, puts its `mimetypes:` rule on each file

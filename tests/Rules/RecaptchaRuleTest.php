@@ -130,3 +130,35 @@ it('passes a missing token when recaptcha is disabled', function () {
 
     expect($validator->passes())->toBeTrue();
 });
+
+it('reports a missing secret key through the recaptcha rule string', function () {
+    config()->set('form-builder.recaptcha.secret_key', '');
+
+    $validator = Validator::make(['g-recaptcha-response' => 'token'], [
+        'g-recaptcha-response' => 'recaptcha:submit,0.5',
+    ]);
+
+    expect($validator->errors()->first('g-recaptcha-response'))
+        ->toBe(trans('form-builder::recaptcha.not-configured'));
+});
+
+it('translates the recaptcha rule string message in the locale at validation time', function () {
+    app()->setLocale('nl');
+
+    $validator = Validator::make(['g-recaptcha-response' => ''], [
+        'g-recaptcha-response' => 'recaptcha:submit,0.5',
+    ]);
+
+    expect($validator->errors()->first('g-recaptcha-response'))
+        ->toBe('De reCAPTCHA-verificatie is mislukt. Probeer het opnieuw.');
+});
+
+it('lets a custom message win over the recaptcha rule string message', function () {
+    $validator = Validator::make(['g-recaptcha-response' => ''], [
+        'g-recaptcha-response' => 'recaptcha:submit,0.5',
+    ], [
+        'g-recaptcha-response.recaptcha' => 'Are you a robot?',
+    ]);
+
+    expect($validator->errors()->first('g-recaptcha-response'))->toBe('Are you a robot?');
+});

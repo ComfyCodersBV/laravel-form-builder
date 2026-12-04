@@ -6,6 +6,7 @@ namespace TranquilTools\FormBuilder;
 
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Validator as ValidatorInstance;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 use TranquilTools\FormBuilder\Commands\FormMakeCommand;
@@ -35,12 +36,23 @@ class FormBuilderServiceProvider extends PackageServiceProvider
     {
         Lang::addNamespace('vue-form-builder', __DIR__.'/../resources/lang');
 
-        Validator::extendImplicit('recaptcha', function ($attribute, $value, $parameters) {
+        Validator::extendImplicit('recaptcha', function (string $attribute, mixed $value, array $parameters, ValidatorInstance $validator): bool {
             $action = $parameters[0] ?? null;
             $minScore = isset($parameters[1]) ? (float) $parameters[1] : null;
 
-            return is_null((new RecaptchaRule($action, $minScore))->failureMessage($value));
-        }, trans('form-builder::recaptcha.validation-failed'));
+            $message = (new RecaptchaRule($action, $minScore))->failureMessage($value);
+
+            if (is_null($message)) {
+                return true;
+            }
+
+            $validator->setFallbackMessages([
+                ...$validator->fallbackMessages,
+                "{$attribute}.recaptcha" => $message,
+            ]);
+
+            return false;
+        });
     }
 
     /**
