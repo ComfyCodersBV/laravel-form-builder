@@ -66,3 +66,67 @@ it('ships an email profile, also for a published config without profiles', funct
 it('refuses a profile that is not configured', function () {
     Wysiwyg::make('body')->profile('unknown');
 })->throws(InvalidArgumentException::class);
+
+it('loads the options of the chosen editor from config', function () {
+    config()->set('form-builder.wysiwyg.editors.trix', [
+        'options' => [
+            'toolbar' => 'minimal',
+        ],
+    ]);
+
+    $schema = Wysiwyg::make('body')->editor('trix')->toSchema();
+
+    expect($schema['editor'])->toBe('trix')
+        ->and($schema['options'])->toBe(['toolbar' => 'minimal']);
+});
+
+it('drops the default editor options for an editor without config', function () {
+    $schema = Wysiwyg::make('body')->editor('trix')->toSchema();
+
+    expect($schema)->not->toHaveKey('options');
+});
+
+it('keeps explicit options when the editor changes in either order', function () {
+    config()->set('form-builder.wysiwyg.editors.trix', [
+        'options' => [
+            'toolbar' => 'minimal',
+        ],
+    ]);
+
+    $before = Wysiwyg::make('body')->options(['theme' => 'bubble'])->editor('trix')->toSchema();
+    $after = Wysiwyg::make('body')->editor('trix')->options(['theme' => 'bubble'])->toSchema();
+
+    expect($before['options'])->toBe(['theme' => 'bubble'])
+        ->and($after['options'])->toBe(['theme' => 'bubble']);
+});
+
+it('sends no editor options with a profile after the editor changes', function () {
+    config()->set('form-builder.wysiwyg.profiles.email', ['bold']);
+    config()->set('form-builder.wysiwyg.editors.trix', [
+        'options' => [
+            'toolbar' => 'minimal',
+        ],
+    ]);
+
+    $schema = Wysiwyg::make('body')->editor('trix')->profile('email')->toSchema();
+
+    expect($schema['options'])->toBe([]);
+});
+
+it('sends empty options for an editor entry without options', function (mixed $entry) {
+    config()->set('form-builder.wysiwyg.editors.trix', $entry);
+
+    expect(Wysiwyg::make('body')->editor('trix')->toSchema()['options'])->toBe([]);
+})->with([
+    'without options key' => [['toolbar' => 'minimal']],
+    'string entry' => ['x'],
+    'null entry' => [null],
+]);
+
+it('sends no options when the editors config is missing', function () {
+    config()->set('form-builder.wysiwyg', [
+        'default-editor' => 'quill',
+    ]);
+
+    expect(Wysiwyg::make('body')->toSchema())->not->toHaveKey('options');
+});

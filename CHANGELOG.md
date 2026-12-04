@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.11 - 2026-12-04
+* `Wysiwyg::editor()` loads the options of the chosen editor from `form-builder.wysiwyg.editors`. Before this
+  `->editor('trix')` kept the options of the default editor, so a Trix field got the Quill toolbar. An editor without
+  an entry in the config sends no `options`, the same as a default editor without one. Options set with `->options()`
+  win in either order.
+
 ## 1.26.10 - 2026-12-04
 * `Money::minValue()` and `Money::maxValue()` keep the amount in major units and convert it to minor units when the rule
   and the schema are built. Before this the amount was converted with the decimals known at call time, so
