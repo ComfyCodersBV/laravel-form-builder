@@ -112,3 +112,21 @@ it('sends no editor options with a profile after the editor changes', function (
 
     expect($schema['options'])->toBe([]);
 });
+
+it('sends empty options for an editor entry without options', function (mixed $entry) {
+    config()->set('form-builder.wysiwyg.editors.trix', $entry);
+
+    expect(Wysiwyg::make('body')->editor('trix')->toSchema()['options'])->toBe([]);
+})->with([
+    'without options key' => [['toolbar' => 'minimal']],
+    'string entry' => ['x'],
+    'null entry' => [null],
+]);
+
+it('sends no options when the editors config is missing', function () {
+    config()->set('form-builder.wysiwyg', [
+        'default-editor' => 'quill',
+    ]);
+
+    expect(Wysiwyg::make('body')->toSchema())->not->toHaveKey('options');
+});

@@ -94,6 +94,14 @@ class Wysiwyg extends BaseField
             return;
         }
 
-        $this->attributes['options'] = $config[$editor]['options'] ?? [];
+        $entry = $config[$editor];
+
+        if (! is_array($entry)) {
+            $this->attributes['options'] = [];
+
+            return;
+        }
+
+        $this->attributes['options'] = $entry['options'] ?? [];
     }
 }
