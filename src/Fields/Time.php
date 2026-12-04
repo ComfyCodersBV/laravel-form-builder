@@ -54,13 +54,17 @@ class Time extends BaseField
         ];
     }
 
-    public function toSchema(): array
+    /**
+     * @return array<string, mixed>
+     */
+    protected function schemaAttributes(): array
     {
-        $this->attributes['step'] ??= 15;
-        $this->attributes['clearable'] ??= ! in_array('required', $this->getRules(), true);
-        $this->attributes['clearLabel'] ??= trans('form-builder::fields.clear');
+        $attributes = parent::schemaAttributes();
+        $attributes['step'] ??= 15;
+        $attributes['clearable'] ??= ! in_array('required', $this->getRules(), true);
+        $attributes['clearLabel'] ??= trans('form-builder::fields.clear');
 
-        return parent::toSchema();
+        return $attributes;
     }
 
     private function replaceBoundRule(string $attribute, string $prefix, string $time): void

@@ -8,6 +8,7 @@ use TranquilTools\FormBuilder\Fields\Date;
 use TranquilTools\FormBuilder\Fields\DateTime;
 use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Select;
+use TranquilTools\FormBuilder\Fields\Time;
 
 function renderedSchemaJson(BaseField $field): string
 {
@@ -69,6 +70,18 @@ it('renders the same schema as before on every render', function (Closure $make,
         fn () => DateTime::make('at')->touchPicker()->format('d-m-Y H:i'),
         '{"condition":null,"default":null,"label":null,"name":"at","rules":[],"type":"date","enableTime":true,"touch":true,"format":"d-m-Y H:i","clearable":true}',
     ],
+    'time' => [
+        fn () => Time::make('at'),
+        '{"condition":null,"default":null,"label":null,"name":"at","rules":["nullable","date_format:H:i"],"type":"time","step":15,"clearable":true,"clearLabel":"Clear field"}',
+    ],
+    'required time with a step' => [
+        fn () => Time::make('at')->step(30)->required(),
+        '{"condition":null,"default":null,"label":null,"name":"at","rules":["required","date_format:H:i"],"type":"time","markRequired":true,"step":30,"clearable":false,"clearLabel":"Clear field"}',
+    ],
+    'time with explicit values' => [
+        fn () => Time::make('at')->clearable(false)->attributes(['clearLabel' => 'Wipe'])->min('08:00'),
+        '{"condition":null,"default":null,"label":null,"name":"at","rules":["nullable","date_format:H:i","after_or_equal:08:00"],"type":"time","clearable":false,"clearLabel":"Wipe","min":"08:00","step":15}',
+    ],
 ]);
 
 it('translates the select labels in the locale of each render', function () {
@@ -109,4 +122,20 @@ it('stops offering to clear a touch date once it is required after a render', fu
     $field->toSchema();
 
     expect($field->required()->toSchema()['clearable'])->toBeFalse();
+});
+
+it('stops offering to clear a time once it is required after a render', function () {
+    $field = Time::make('at');
+    $field->toSchema();
+
+    expect($field->required()->toSchema()['clearable'])->toBeFalse();
+});
+
+it('translates the time clear label in the locale of each render', function () {
+    $field = Time::make('at');
+    $field->toSchema();
+
+    App::setLocale('nl');
+
+    expect($field->toSchema()['clearLabel'])->toBe('Veld leegmaken');
 });
