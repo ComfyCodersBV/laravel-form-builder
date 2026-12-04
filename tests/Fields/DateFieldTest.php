@@ -336,6 +336,34 @@ it('compares the moment when a field with a time has a bound with a time', funct
     'ten to nine in UTC' => ['2026-10-12T06:50:00Z', false],
 ]);
 
+it('compares a bound with a time in the application timezone when the field follows the browser', function (string $value, bool $passes) {
+    config()->set('app.timezone', 'UTC');
+
+    $field = DateTime::make('starts_at')
+        ->timezone(Date::BROWSER_TIMEZONE)
+        ->minDate('2026-10-12 09:00')
+        ->validateBounds();
+
+    expect(Validator::make(['starts_at' => $value], ['starts_at' => $field->getRules()])->passes())->toBe($passes);
+})->with([
+    'the bound itself' => ['2026-10-12 09:00', true],
+    'a minute early' => ['2026-10-12 08:59', false],
+    'nine o\'clock in UTC' => ['2026-10-12T09:00:00Z', true],
+    'nine o\'clock in Amsterdam' => ['2026-10-12T09:00:00+02:00', false],
+]);
+
+it('compares a bound with a time in the application timezone when the config follows the browser', function () {
+    config()->set('app.timezone', 'UTC');
+    config()->set('form-builder.dates.timezone', Date::BROWSER_TIMEZONE);
+
+    $field = DateTime::make('starts_at')
+        ->minDate('2026-10-12 09:00')
+        ->validateBounds();
+
+    expect(Validator::make(['starts_at' => '2026-10-12T09:00:00Z'], ['starts_at' => $field->getRules()])->passes())->toBeTrue()
+        ->and(Validator::make(['starts_at' => '2026-10-12T09:00:00+02:00'], ['starts_at' => $field->getRules()])->passes())->toBeFalse();
+});
+
 it('compares calendar dates when a field with a time has a bound without one', function () {
     $field = DateTime::make('starts_at')->minDate('2026-10-12')->validateBounds();
 
