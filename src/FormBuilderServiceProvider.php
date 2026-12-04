@@ -35,7 +35,7 @@ class FormBuilderServiceProvider extends PackageServiceProvider
     {
         Lang::addNamespace('vue-form-builder', __DIR__.'/../resources/lang');
 
-        Validator::extend('recaptcha', function ($attribute, $value, $parameters) {
+        Validator::extendImplicit('recaptcha', function ($attribute, $value, $parameters) {
             $action = $parameters[0] ?? null;
             $minScore = isset($parameters[1]) ? (float) $parameters[1] : null;
 

@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
+use TranquilTools\FormBuilder\Fields\Recaptcha;
 use TranquilTools\FormBuilder\Rules\RecaptchaRule;
 
 function runRecaptcha(RecaptchaRule $rule, mixed $value): ?string
@@ -82,4 +84,49 @@ it('fails when the http client throws', function () {
 
     expect(runRecaptcha(new RecaptchaRule, 'token'))
         ->toBe(trans('form-builder::recaptcha.validation-failed'));
+});
+
+it('fails a missing, null or empty token through the recaptcha rule string', function (array $data) {
+    Http::fake();
+
+    $validator = Validator::make($data, [
+        'g-recaptcha-response' => Recaptcha::make()->getRules(),
+    ]);
+
+    expect($validator->fails())->toBeTrue()
+        ->and($validator->errors()->first('g-recaptcha-response'))
+        ->toBe(trans('form-builder::recaptcha.validation-failed'));
+    Http::assertNothingSent();
+})->with([
+    'missing' => [[]],
+    'null' => [['g-recaptcha-response' => null]],
+    'empty' => [['g-recaptcha-response' => '']],
+]);
+
+it('fails a missing, null or empty token through the rule object', function (array $data) {
+    Http::fake();
+
+    $validator = Validator::make($data, [
+        'g-recaptcha-response' => [new RecaptchaRule],
+    ]);
+
+    expect($validator->fails())->toBeTrue()
+        ->and($validator->errors()->first('g-recaptcha-response'))
+        ->toBe(trans('form-builder::recaptcha.validation-failed'));
+    Http::assertNothingSent();
+})->with([
+    'missing' => [[]],
+    'null' => [['g-recaptcha-response' => null]],
+    'empty' => [['g-recaptcha-response' => '']],
+]);
+
+it('passes a missing token when recaptcha is disabled', function () {
+    config()->set('form-builder.recaptcha.enabled', false);
+
+    $validator = Validator::make([], [
+        'g-recaptcha-response' => Recaptcha::make()->getRules(),
+        'token' => [new RecaptchaRule],
+    ]);
+
+    expect($validator->passes())->toBeTrue();
 });

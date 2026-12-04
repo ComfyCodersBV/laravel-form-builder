@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.6 - 2026-12-04
+* The `recaptcha` rule is implicit, as the validator extension and as `RecaptchaRule` (`$implicit = true`). A form with a
+  `Recaptcha` field now fails when `g-recaptcha-response` is missing or empty, with the `validation-failed` message.
+  Before this Laravel skipped the rule for a missing or empty value, so a request without a token passed without any
+  check. With `recaptcha.enabled` off a missing token still passes.
+
 ## 1.26.5 - 2026-12-04
 * `accept()` on a `Files` field, or on a `File` with `multiple()`, puts its `mimetypes:` rule on each file
   (`photos.*`) instead of on the list (`photos`). On the list the rule always failed, because a list is no file. On

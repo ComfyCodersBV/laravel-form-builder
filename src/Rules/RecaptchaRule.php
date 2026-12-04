@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Http;
 
 class RecaptchaRule implements ValidationRule
 {
+    public bool $implicit = true;
+
     public function __construct(
         protected ?string $action = null,
         protected ?float $minScore = null,
