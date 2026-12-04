@@ -207,7 +207,7 @@ class Money extends BaseField
             return $this->min;
         }
 
-        return $this->toMinorUnits($this->minAmount);
+        return (int) ceil($this->exactMinorUnits($this->minAmount));
     }
 
     private function maxInMinorUnits(): ?int
@@ -216,6 +216,11 @@ class Money extends BaseField
             return $this->max;
         }
 
-        return $this->toMinorUnits($this->maxAmount);
+        return (int) floor($this->exactMinorUnits($this->maxAmount));
+    }
+
+    private function exactMinorUnits(int|float $amount): float
+    {
+        return round($amount * (10 ** $this->getDecimals()), 6);
     }
 }

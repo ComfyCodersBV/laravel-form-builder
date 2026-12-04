@@ -169,3 +169,17 @@ it('keeps bounds a subclass sets in minor units', function () {
     expect($field->toSchema()['max'])->toBe(500)
         ->and(Validator::make(['a' => 501], ['a' => $field->getRules()])->passes())->toBeFalse();
 });
+
+it('never loosens a bound when it converts to minor units', function (Money $field, string $bound, int $expected, int $allowed, int $rejected) {
+    $passes = fn (mixed $value): bool => Validator::make(['a' => $value], ['a' => $field->getRules()])->passes();
+
+    expect($field->toSchema()[$bound])->toBe($expected)
+        ->and($passes($allowed))->toBeTrue()
+        ->and($passes($rejected))->toBeFalse();
+})->with([
+    'max between cents' => [fn () => Money::make('a')->maxValue(1.005), 'max', 100, 100, 101],
+    'max between yen' => [fn () => Money::make('a')->currency('JPY')->maxValue(5.5), 'max', 5, 5, 6],
+    'min between yen' => [fn () => Money::make('a')->currency('JPY')->minValue(5.5), 'min', 6, 6, 5],
+    'max with float error' => [fn () => Money::make('a')->maxValue(19.99), 'max', 1999, 1999, 2000],
+    'min with float error' => [fn () => Money::make('a')->minValue(0.29), 'min', 29, 29, 28],
+]);
