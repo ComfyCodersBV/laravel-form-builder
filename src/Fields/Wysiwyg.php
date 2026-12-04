@@ -31,13 +31,15 @@ class Wysiwyg extends BaseField
     public function __construct()
     {
         $this->editor(config('form-builder.wysiwyg.default-editor'));
-
-        $this->loadOptionsFromConfig($this->attributes['editor'], config('form-builder.wysiwyg.editors'));
     }
 
     public function editor(string $editor = 'quill'): static
     {
         $this->attributes['editor'] = $editor;
+
+        if (! $this->hasExplicitOptions) {
+            $this->loadOptionsFromConfig($editor);
+        }
 
         return $this;
     }
@@ -82,9 +84,13 @@ class Wysiwyg extends BaseField
         ]);
     }
 
-    private function loadOptionsFromConfig(string $editor, array $config): void
+    private function loadOptionsFromConfig(string $editor): void
     {
-        if (! array_key_exists($editor, $config)) {
+        $config = config('form-builder.wysiwyg.editors') ?? [];
+
+        if (! is_array($config) || ! array_key_exists($editor, $config)) {
+            unset($this->attributes['options']);
+
             return;
         }
 
