@@ -131,6 +131,12 @@ it('checks the bounds of every amount the integer rule accepts', function (mixed
     'whole float' => 100001.0,
 ]);
 
+it('checks the bounds of a boolean the integer rule reads as one', function () {
+    $passes = Validator::make(['a' => true], ['a' => Money::make('a')->minValue(0.05)->getRules()])->passes();
+
+    expect($passes)->toBeFalse();
+});
+
 it('falls back to plain formatting for a locale the formatter refuses', function (string $locale) {
     $rule = Money::make('a')->locale($locale)->maxValue(1000)->boundsRule();
 

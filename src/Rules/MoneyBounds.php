@@ -30,10 +30,6 @@ class MoneyBounds implements JsonSerializable, ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! is_int($value) && ! is_float($value) && ! is_string($value)) {
-            return;
-        }
-
         $amount = filter_var($value, FILTER_VALIDATE_INT);
 
         if ($amount === false) {

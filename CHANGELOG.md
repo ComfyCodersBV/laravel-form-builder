@@ -7,7 +7,8 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   and the schema are built. Before this the amount was converted with the decimals known at call time, so
   `->maxValue(5)->currency('JPY')` allowed 500 yen instead of 5.
 * `MoneyBounds` checks every amount the `integer` rule accepts. Before this an amount with surrounding whitespace, a
-  plus sign or a whole float (`' 100001'`, `'+100001'`, `100001.0`) skipped the bounds check and passed validation.
+  plus sign, a whole float or `true` (`' 100001'`, `'+100001'`, `100001.0`) skipped the bounds check and passed
+  validation.
 * `MoneyBounds::format()` falls back to the plain formatting when `NumberFormatter` refuses the locale (for example `xx`
   or a locale that is too long) or can not format the amount. Before this the `ValueError` or `IntlException` broke
   validation with a server error.
