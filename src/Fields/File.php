@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TranquilTools\FormBuilder\Fields;
 
+use Stringable;
 use TranquilTools\FormBuilder\Fields\Traits\HasMultiple;
 use TranquilTools\FormBuilder\Fields\Traits\HasRemoveFlag;
 use TranquilTools\FormBuilder\SafeHref;
@@ -81,6 +82,22 @@ class File extends BaseField
         ];
     }
 
+    protected static function safeFileUrl(mixed $url): ?string
+    {
+        if (! is_string($url) && ! $url instanceof Stringable) {
+            return null;
+        }
+
+        $url = (string) $url;
+
+        return $url !== '' && SafeHref::isSafeFileUrl($url) ? $url : null;
+    }
+
+    protected static function fileNameOf(string $url): string
+    {
+        return basename((string) parse_url($url, PHP_URL_PATH));
+    }
+
     protected function isMultiple(): bool
     {
         return ($this->attributes['multiple'] ?? false) === true;
@@ -101,14 +118,16 @@ class File extends BaseField
 
     public function current(?string $url, ?string $name = null): static
     {
-        if (is_null($url) || $url === '' || ! SafeHref::isSafeFileUrl($url)) {
+        $url = self::safeFileUrl($url);
+
+        if (is_null($url)) {
             unset($this->attributes['currentUrl'], $this->attributes['currentName']);
 
             return $this;
         }
 
         $this->attributes['currentUrl'] = $url;
-        $this->attributes['currentName'] = $name ?? basename((string) parse_url($url, PHP_URL_PATH));
+        $this->attributes['currentName'] = $name ?? self::fileNameOf($url);
 
         return $this;
     }

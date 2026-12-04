@@ -25,6 +25,8 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   application timezone, `Money` as an integer or `null`. Before this the rows came back as submitted. Preparing a row
   for validation, and now normalizing it, also reaches the fields of a `Section` in the row, as the form does through
   `FieldTree::valueFields()`.
+* `File` and `Files` share one check for a current file url and one way to name a file after its url. The output does
+  not change.
 
 ## 1.26.4 - 2026-12-03
 * `Radio::isSafeHref()` drops control characters and spaces around a link and tabs and newlines inside it before
