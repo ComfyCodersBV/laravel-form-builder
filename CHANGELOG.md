@@ -9,7 +9,8 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   `H:i` time, seconds with a fraction and a `Z` or `+02:00` offset. A value that is no string, such as a number or a
   nested list, fails the same way. `null` and an empty string still pass, also as the start or end of a range.
 * `DateBounds` compares moments only for values in that shape, so relative text such as `2026-10-12 +1 day` no longer
-  reaches `Carbon::parse()`. A bound in another shape, such as `2026-10-12 next week`, is ignored like `today`.
+  reaches `Carbon::parse()`. A bound keeps working as before when it starts with a `Y-m-d` date: its time counts only
+  when it has that shape, otherwise the bound compares on its date.
 * `->validateBounds()` on a `DateTime` with a `timezone()` (or `dates.timezone` in the config) compares a bound with a
   time in the field's timezone instead of the application timezone. The rule runs on the submitted value, before it
   moves to the application timezone, so `minDate('2026-10-12 09:00')` means 09:00 on the field's wall clock and

@@ -11,7 +11,7 @@ use JsonSerializable;
 
 class DateBounds implements JsonSerializable, ValidationRule
 {
-    private const MOMENT_PATTERN = '/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,6})?)?(?:Z|[+-](?:0\d|1[0-4]):?[0-5]\d)?)?$/';
+    private const MOMENT_PATTERN = '/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(?:Z|[+-](?:0\d|1[0-4]):?[0-5]\d)?)?\z/';
 
     protected ?string $min;
 
@@ -86,7 +86,7 @@ class DateBounds implements JsonSerializable, ValidationRule
             return $this->compareMoments($value, $bound);
         }
 
-        return self::calendarDateOf($value) <=> self::calendarDateOf($bound);
+        return self::calendarDateOf($value) <=> self::datePrefixOf($bound);
     }
 
     private function compareMoments(string $value, string $bound): int
@@ -105,7 +105,7 @@ class DateBounds implements JsonSerializable, ValidationRule
 
     private static function readableBound(?string $bound): ?string
     {
-        if (is_null($bound) || is_null(self::calendarDateOf($bound))) {
+        if (is_null($bound) || is_null(self::datePrefixOf($bound))) {
             return null;
         }
 
@@ -114,7 +114,24 @@ class DateBounds implements JsonSerializable, ValidationRule
 
     private static function hasTime(string $bound): bool
     {
+        if (is_null(self::calendarDateOf($bound))) {
+            return false;
+        }
+
         return preg_match(self::MOMENT_PATTERN, $bound, $matches) === 1 && isset($matches[4]);
+    }
+
+    private static function datePrefixOf(string $value): ?string
+    {
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $value, $matches) !== 1) {
+            return null;
+        }
+
+        if (! checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1])) {
+            return null;
+        }
+
+        return $matches[0];
     }
 
     private static function calendarDateOf(string $value): ?string

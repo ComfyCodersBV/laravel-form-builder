@@ -97,3 +97,11 @@ it('replaces the bound when min or max is called again', function () {
         ->and(timeIsValid($field, '08:30'))->toBeTrue()
         ->and(timeIsValid($field, '17:30'))->toBeTrue();
 });
+
+it('keeps one bound rule when min is called twice with the same time', function () {
+    expect(Time::make('at')->min('08:00')->min('08:00')->getRules())->toBe([
+        'nullable',
+        'date_format:H:i',
+        'after_or_equal:08:00',
+    ]);
+});

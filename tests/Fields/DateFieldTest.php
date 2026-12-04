@@ -267,8 +267,22 @@ it('rejects a value it cannot read as a date when it validates the bounds', func
     'a number' => [20261012, false],
     'a nested list' => [[['2026-10-12']], false],
     'a range with text' => [['start' => '2026-10-02', 'end' => 'later'], false],
+    'a date with a trailing newline' => ["2026-10-12\n", false],
     'an empty string' => ['', true],
     'a range without an end' => [['start' => '2026-10-02', 'end' => null], true],
+    'a date with an offset' => ['2026-10-12T23:30:00-05:00', true],
+]);
+
+it('keeps enforcing a bound with a readable date prefix', function (string $bound, string $value, bool $passes) {
+    $field = DateTime::make('starts_at')->minDate($bound)->validateBounds();
+
+    expect(Validator::make(['starts_at' => $value], ['starts_at' => $field->getRules()])->passes())->toBe($passes);
+})->with([
+    'an hour without a leading zero, the day before' => ['2026-10-12 9:00', '2026-10-11 23:00', false],
+    'an hour without a leading zero, the same day' => ['2026-10-12 9:00', '2026-10-12 08:00', true],
+    'a long fraction, a minute early' => ['2026-10-12 09:00:00.1234567', '2026-10-12 08:59', false],
+    'a long fraction, on time' => ['2026-10-12 09:00:00.1234567', '2026-10-12 09:01', true],
+    'text after the date, the day before' => ['2026-10-12 next week', '2026-10-11 12:00', false],
 ]);
 
 it('rejects a value it cannot read as a moment when the field has a time', function (string $value, bool $passes) {
