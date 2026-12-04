@@ -129,3 +129,20 @@ it('reads the disabled flag of an individual radio by its value', function () {
         ],
     ]);
 });
+
+it('leaves out a null value of an individual radio schema', function () {
+    $normalized = Radio::normalize([
+        [
+            'type' => 'radio',
+            'name' => 'plan',
+            'value' => null,
+            'label' => 'None',
+        ],
+    ]);
+
+    expect($normalized[0]['options'])->toBe([
+        [
+            'label' => 'None',
+        ],
+    ]);
+});

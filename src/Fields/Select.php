@@ -283,7 +283,7 @@ class Select extends BaseField
 
     /**
      * @param  array<int|string, Collection|array<int|string, mixed>>  $groups
-     * @return list<array<string, mixed>>
+     * @return list<array<int|string, mixed>>
      */
     protected function groupedRows(array $groups): array
     {
@@ -303,7 +303,7 @@ class Select extends BaseField
 
     /**
      * @param  Collection|array<int|string, mixed>  $options
-     * @return list<array<string, mixed>>
+     * @return list<array<int|string, mixed>>
      */
     protected function optionRows(Collection|array $options): array
     {
@@ -318,7 +318,7 @@ class Select extends BaseField
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<int|string, mixed>
      */
     protected function optionRow(int|string $value, mixed $option, bool $fromList): array
     {

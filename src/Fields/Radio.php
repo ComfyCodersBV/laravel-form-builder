@@ -234,18 +234,16 @@ class Radio extends BaseField
                 $groups[$name]['firstIndex'] = min($groups[$name]['firstIndex'], $i);
                 $g['inline'] = $g['inline'] || (bool) ($schema['inline'] ?? false);
                 $g = self::withTiles($g, $schema);
-                $g['options'][] = self::safeLink([
+                $g['options'][] = self::safeLink(array_filter([
                     'value' => $schema['value'],
-                    ...array_filter([
-                        'label' => $schema['label'] ?? (string) $schema['value'],
-                        'help' => $schema['help'] ?? null,
-                        'description' => $schema['description'] ?? null,
-                        'disabled' => (bool) ($schema['disabled'] ?? false),
-                        'href' => $schema['href'] ?? null,
-                        'linkLabel' => $schema['linkLabel'] ?? null,
-                        'target' => $schema['linkTarget'] ?? null,
-                    ], fn ($v) => $v !== null && $v !== false),
-                ]);
+                    'label' => $schema['label'] ?? (string) $schema['value'],
+                    'help' => $schema['help'] ?? null,
+                    'description' => $schema['description'] ?? null,
+                    'disabled' => (bool) ($schema['disabled'] ?? false),
+                    'href' => $schema['href'] ?? null,
+                    'linkLabel' => $schema['linkLabel'] ?? null,
+                    'target' => $schema['linkTarget'] ?? null,
+                ], fn (mixed $v, string $key): bool => ! is_null($v) && ($v !== false || $key === 'value'), ARRAY_FILTER_USE_BOTH));
 
                 $skipIndex[$i] = true;
 
