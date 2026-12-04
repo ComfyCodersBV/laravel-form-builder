@@ -190,3 +190,68 @@ it('sends the code of the selected value', function () {
         ->and(Select::make('post_id')->searchUrl('/search')->selected(8010, 'Rent', '')->toSchema()['selected'])
         ->toBe(['value' => 8010, 'label' => 'Rent']);
 });
+
+it('accepts dependent option rows that carry their value under value', function () {
+    $form = FormConfig::make([
+        Select::make('plan')->optionsFor('member', [
+            'yes' => [
+                [
+                    'value' => 'gold',
+                    'label' => 'Gold',
+                ],
+                [
+                    'value' => 'silver',
+                    'label' => 'Silver',
+                    'disabled' => true,
+                ],
+            ],
+        ]),
+    ]);
+
+    expect($form->validate(Request::create('/', 'POST', ['member' => 'yes', 'plan' => 'gold'])))
+        ->toBe(['plan' => 'gold'])
+        ->and(fn () => $form->validate(Request::create('/', 'POST', ['member' => 'yes', 'plan' => 'silver'])))
+        ->toThrow(ValidationException::class);
+});
+
+it('accepts the key of keyed dependent option rows without a value', function () {
+    $form = FormConfig::make([
+        Select::make('plan')->optionsFor('member', [
+            'yes' => [
+                7 => [
+                    'name' => 'Gold',
+                ],
+            ],
+        ]),
+    ]);
+
+    expect($form->validate(Request::create('/', 'POST', ['member' => 'yes', 'plan' => '7'])))
+        ->toBe(['plan' => '7']);
+});
+
+it('sends the key of keyed dependent option rows without a value', function () {
+    $schema = Select::make('plan')
+        ->optionsFor('member', [
+            'yes' => [
+                7 => [
+                    'name' => 'Gold',
+                ],
+                8 => [
+                    'value' => 'silver',
+                    'name' => 'Silver',
+                ],
+            ],
+        ])
+        ->toSchema();
+
+    expect($schema['dependentOptions']['options']['yes'])->toBe([
+        [
+            'id' => '7',
+            'name' => 'Gold',
+        ],
+        [
+            'value' => 'silver',
+            'name' => 'Silver',
+        ],
+    ]);
+});
