@@ -7,6 +7,8 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   `value`, then the key of a keyed list. Before this the dependent option rule only read the `optionValue` key, so rows
   that carry their value under `value` were refused for every choice. Keyed rows without either key now send their key
   as the `optionValue` key in grouped and dependent options, so the frontend can select them.
+* `Radio::normalize()` keeps the value of an individual radio with `->value(false)`. Before this the `false` value was
+  dropped from the grouped option.
 
 ## 1.26.8 - 2026-12-04
 * `->validateBounds()` on a `DateTime` with the `browser` timezone (`->timezone(Date::BROWSER_TIMEZONE)` or

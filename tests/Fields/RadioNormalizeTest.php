@@ -80,3 +80,21 @@ it('places the grouped radios at the position of the first radio', function () {
         ->and($normalized[0]['options'])->toHaveCount(2)
         ->and($normalized[1]['name'])->toBe('middle');
 });
+
+it('keeps a false value of an individual radio', function () {
+    $normalized = Radio::normalize([
+        Radio::make('member')->value(true)->label('Yes')->toSchema(),
+        Radio::make('member')->value(false)->label('No')->toSchema(),
+    ]);
+
+    expect($normalized[0]['options'])->toBe([
+        [
+            'value' => true,
+            'label' => 'Yes',
+        ],
+        [
+            'value' => false,
+            'label' => 'No',
+        ],
+    ]);
+});

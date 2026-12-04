@@ -234,16 +234,18 @@ class Radio extends BaseField
                 $groups[$name]['firstIndex'] = min($groups[$name]['firstIndex'], $i);
                 $g['inline'] = $g['inline'] || (bool) ($schema['inline'] ?? false);
                 $g = self::withTiles($g, $schema);
-                $g['options'][] = self::safeLink(array_filter([
+                $g['options'][] = self::safeLink([
                     'value' => $schema['value'],
-                    'label' => $schema['label'] ?? (string) $schema['value'],
-                    'help' => $schema['help'] ?? null,
-                    'description' => $schema['description'] ?? null,
-                    'disabled' => isset($schema['disabled']),
-                    'href' => $schema['href'] ?? null,
-                    'linkLabel' => $schema['linkLabel'] ?? null,
-                    'target' => $schema['linkTarget'] ?? null,
-                ], fn ($v) => $v !== null && $v !== false));
+                    ...array_filter([
+                        'label' => $schema['label'] ?? (string) $schema['value'],
+                        'help' => $schema['help'] ?? null,
+                        'description' => $schema['description'] ?? null,
+                        'disabled' => isset($schema['disabled']),
+                        'href' => $schema['href'] ?? null,
+                        'linkLabel' => $schema['linkLabel'] ?? null,
+                        'target' => $schema['linkTarget'] ?? null,
+                    ], fn ($v) => $v !== null && $v !== false),
+                ]);
 
                 $skipIndex[$i] = true;
 
