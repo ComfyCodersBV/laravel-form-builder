@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use TranquilTools\FormBuilder\AbstractForm;
 use TranquilTools\FormBuilder\Fields\Display;
 use TranquilTools\FormBuilder\Fields\File;
 use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Repeater;
+use TranquilTools\FormBuilder\Fields\Section;
 use TranquilTools\FormBuilder\Fields\Tags;
 use TranquilTools\FormBuilder\Fields\Text;
 use TranquilTools\FormBuilder\Fields\Translatable;
@@ -154,4 +156,29 @@ it('keeps a sub-field without rules in the validated rows', function () {
                 ['name' => 'Jane', 'note' => 'Window seat'],
             ],
         ])))->toBe(['rows' => [['name' => 'Jane', 'note' => 'Window seat']]]);
+});
+
+it('validates the fields of a section inside a row', function () {
+    $form = FormConfig::make([
+        Repeater::make('rows')->fields([
+            Section::make()->title('Contact')->fields([
+                Text::make('channel')->rules(['required', 'string']),
+                Text::make('phone')->required()->if('channel', 'phone'),
+            ]),
+        ]),
+    ]);
+
+    expect($form->getRules())->toBe([
+        'rows' => ['array'],
+        'rows.*.channel' => ['required', 'string'],
+        'rows.*.phone' => ['exclude_unless:rows.*.channel,phone', 'required'],
+    ])
+        ->and($form->validate(Request::create('/', 'POST', [
+            'rows' => [
+                ['channel' => 'mail', 'phone' => ''],
+                ['channel' => 'phone', 'phone' => '0612345678'],
+            ],
+        ])))->toBe(['rows' => [['channel' => 'mail'], ['channel' => 'phone', 'phone' => '0612345678']]])
+        ->and(fn () => $form->validate(Request::create('/', 'POST', ['rows' => [['channel' => 'phone']]])))
+        ->toThrow(ValidationException::class);
 });

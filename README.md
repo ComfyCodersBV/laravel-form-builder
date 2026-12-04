@@ -76,6 +76,10 @@ Every sub-field of a `Repeater` that submits a value gets a rule key, also witho
 field of the form does. Laravel keeps only keys with a rule in the validated data, so a sub-field without rules was
 dropped from each row.
 
+A `Section` inside a repeater row only groups its fields: they get rules as if they sat in the row itself
+(`rows.*.email`), with their conditions read from the same row. The form, a `Section` and a `Repeater` row build
+their rules with the same pass, `FieldTree::rules()`.
+
 ## Date display format
 
 `'dates' => ['display_format' => 'DD-MM-YYYY']` in `config/form-builder.php` sends that `format` for every `Date` and

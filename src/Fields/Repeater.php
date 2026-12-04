@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TranquilTools\FormBuilder\Fields;
 
 use TranquilTools\FormBuilder\ConditionChain;
+use TranquilTools\FormBuilder\FieldTree;
 
 class Repeater extends BaseField
 {
@@ -118,19 +119,10 @@ class Repeater extends BaseField
 
         ConditionChain::apply($this->subFields);
 
-        $rowScope = "{$scope}{$name}.*.";
         $rules = [];
 
-        foreach ($this->subFields as $field) {
-            $subName = $field->getName();
-
-            if ($subName === null || $subName === '' || ! $field->submitsValue()) {
-                continue;
-            }
-
-            foreach ($field->validationRules($rowScope) as $ruleName => $subRules) {
-                $rules["{$name}.*.{$ruleName}"] = $subRules;
-            }
+        foreach (FieldTree::rules($this->subFields, "{$scope}{$name}.*.") as $ruleName => $subRules) {
+            $rules["{$name}.*.{$ruleName}"] = $subRules;
         }
 
         return $rules;

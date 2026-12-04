@@ -15,6 +15,11 @@ All notable changes to `laravel-form-builder` will be documented in this file.
 * A `Repeater` sub-field without rules gets an empty rule list (`'rows.*.note' => []`), as a field of the form does,
   instead of no key. Laravel keeps only keys with a rule in the validated data, so such a sub-field was silently
   dropped from each validated row when a sibling had rules. `nestedRules()` and `getRules()` now list it.
+* The fields of a `Section` inside a `Repeater` get their rules (`rows.*.email`), with conditions that read the same
+  row (`exclude_unless:rows.*.channel,phone`). The repeater skipped the section, so its fields were not validated and
+  dropped from the validated rows. The form, a `Section` and a `Repeater` now build their rules with one pass,
+  `FieldTree::rules()`, so a repeater no longer skips a sub-field without a name or one that submits no value
+  before asking it for rules. Such a field still adds no rule of its own.
 
 ## 1.26.4 - 2026-12-03
 * `Radio::isSafeHref()` drops control characters and spaces around a link and tabs and newlines inside it before

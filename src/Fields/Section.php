@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TranquilTools\FormBuilder\Fields;
 
 use Illuminate\Support\HtmlString;
+use TranquilTools\FormBuilder\FieldTree;
 
 class Section extends BaseField
 {
@@ -85,13 +86,7 @@ class Section extends BaseField
      */
     public function nestedRules(string $scope = ''): array
     {
-        $rules = [];
-
-        foreach ($this->children as $field) {
-            $rules = array_merge($rules, $field->validationRules($scope));
-        }
-
-        return $rules;
+        return FieldTree::rules($this->children, $scope);
     }
 
     public function toSchema(): array

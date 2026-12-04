@@ -471,13 +471,10 @@ class FormConfig implements JsonSerializable
     {
         ConditionChain::apply($this->getFields());
 
-        $rules = [];
-
-        foreach ($this->getFields() as $field) {
-            $rules = array_merge($rules, $field->validationRules());
-        }
-
-        return array_map(fn (mixed $fieldRules): mixed => RuleOrder::presenceFirst($fieldRules), $rules);
+        return array_map(
+            fn (mixed $fieldRules): mixed => RuleOrder::presenceFirst($fieldRules),
+            FieldTree::rules($this->getFields()),
+        );
     }
 
     /**
