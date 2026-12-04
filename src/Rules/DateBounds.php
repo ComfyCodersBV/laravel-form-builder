@@ -8,10 +8,11 @@ use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Carbon;
 use JsonSerializable;
-use Throwable;
 
 class DateBounds implements JsonSerializable, ValidationRule
 {
+    private const MOMENT_PATTERN = '/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,6})?)?(?:Z|[+-](?:0\d|1[0-4]):?[0-5]\d)?)?$/';
+
     protected ?string $min;
 
     protected ?string $max;
@@ -46,7 +47,17 @@ class DateBounds implements JsonSerializable, ValidationRule
         $values = is_array($value) ? array_values($value) : [$value];
 
         foreach ($values as $item) {
-            if (! is_null($this->min) && ($this->compare($item, $this->min) ?? 0) < 0) {
+            if (is_null($item) || $item === '') {
+                continue;
+            }
+
+            if (! is_string($item) || is_null(self::calendarDateOf($item))) {
+                $fail('validation.date')->translate();
+
+                return;
+            }
+
+            if (! is_null($this->min) && $this->compare($item, $this->min) < 0) {
                 $fail('form-builder::validation.date-min')->translate([
                     'date' => $this->min,
                 ]);
@@ -54,7 +65,7 @@ class DateBounds implements JsonSerializable, ValidationRule
                 return;
             }
 
-            if (! is_null($this->max) && ($this->compare($item, $this->max) ?? 0) > 0) {
+            if (! is_null($this->max) && $this->compare($item, $this->max) > 0) {
                 $fail('form-builder::validation.date-max')->translate([
                     'date' => $this->max,
                 ]);
@@ -69,34 +80,20 @@ class DateBounds implements JsonSerializable, ValidationRule
         return 'date_bounds';
     }
 
-    private function compare(mixed $value, string $bound): ?int
+    private function compare(string $value, string $bound): int
     {
-        if (! is_string($value) || $value === '') {
-            return null;
-        }
-
         if ($this->withTime && self::hasTime($bound)) {
             return $this->compareMoments($value, $bound);
         }
 
-        $date = self::calendarDateOf($value);
-
-        if (is_null($date)) {
-            return null;
-        }
-
-        return $date <=> self::calendarDateOf($bound);
+        return self::calendarDateOf($value) <=> self::calendarDateOf($bound);
     }
 
-    private function compareMoments(string $value, string $bound): ?int
+    private function compareMoments(string $value, string $bound): int
     {
         $timezone = $this->resolveTimezone();
 
-        try {
-            return Carbon::parse($value, $timezone)->getTimestamp() <=> Carbon::parse($bound, $timezone)->getTimestamp();
-        } catch (Throwable) {
-            return null;
-        }
+        return Carbon::parse($value, $timezone)->getTimestamp() <=> Carbon::parse($bound, $timezone)->getTimestamp();
     }
 
     private function resolveTimezone(): string
@@ -117,12 +114,12 @@ class DateBounds implements JsonSerializable, ValidationRule
 
     private static function hasTime(string $bound): bool
     {
-        return preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/', $bound) === 1;
+        return preg_match(self::MOMENT_PATTERN, $bound, $matches) === 1 && isset($matches[4]);
     }
 
     private static function calendarDateOf(string $value): ?string
     {
-        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $value, $matches) !== 1) {
+        if (preg_match(self::MOMENT_PATTERN, $value, $matches) !== 1) {
             return null;
         }
 
@@ -130,6 +127,10 @@ class DateBounds implements JsonSerializable, ValidationRule
             return null;
         }
 
-        return $matches[0];
+        if (isset($matches[4]) && ((int) $matches[4] > 23 || (int) $matches[5] > 59 || (int) ($matches[6] ?? 0) > 59)) {
+            return null;
+        }
+
+        return sprintf('%s-%s-%s', $matches[1], $matches[2], $matches[3]);
     }
 }

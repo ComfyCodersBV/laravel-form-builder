@@ -2,6 +2,15 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.7 - 2026-12-04
+* `DateBounds` rejects a value it cannot read as a date with Laravel's `validation.date` message. Before this a value
+  such as `foo` or `tomorrow` passed the min and max check, and a `Date` field has no `date` rule of its own, so it got
+  through with `->validateBounds()`. A readable value is a `Y-m-d` date, optionally followed by a space or `T`, an
+  `H:i` time, seconds with a fraction and a `Z` or `+02:00` offset. A value that is no string, such as a number or a
+  nested list, fails the same way. `null` and an empty string still pass, also as the start or end of a range.
+* `DateBounds` compares moments only for values in that shape, so relative text such as `2026-10-12 +1 day` no longer
+  reaches `Carbon::parse()`. A bound in another shape, such as `2026-10-12 next week`, is ignored like `today`.
+
 ## 1.26.6 - 2026-12-04
 * The `recaptcha` rule is implicit, as the validator extension and as `RecaptchaRule` (`$implicit = true`). A form with a
   `Recaptcha` field now fails when `g-recaptcha-response` is missing or empty, with the `validation-failed` message.

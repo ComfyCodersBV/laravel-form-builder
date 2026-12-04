@@ -254,6 +254,47 @@ it('validates min and max dates on the server', function (mixed $value, bool $pa
     'an empty value' => [null, true],
 ]);
 
+it('rejects a value it cannot read as a date when it validates the bounds', function (mixed $value, bool $passes) {
+    $field = Date::make('on')->minDate('2026-10-01')->maxDate('2026-10-31')->validateBounds();
+
+    expect(Validator::make(['on' => $value], ['on' => $field->getRules()])->passes())->toBe($passes);
+})->with([
+    'text' => ['foo', false],
+    'relative text' => ['tomorrow', false],
+    'a date with text after it' => ['2026-10-12 next week', false],
+    'a day that does not exist' => ['2026-02-30', false],
+    'an hour that does not exist' => ['2026-10-12 25:00', false],
+    'a number' => [20261012, false],
+    'a nested list' => [[['2026-10-12']], false],
+    'a range with text' => [['start' => '2026-10-02', 'end' => 'later'], false],
+    'an empty string' => ['', true],
+    'a range without an end' => [['start' => '2026-10-02', 'end' => null], true],
+]);
+
+it('rejects a value it cannot read as a moment when the field has a time', function (string $value, bool $passes) {
+    $field = DateTime::make('starts_at')->minDate('2026-10-12 09:00')->validateBounds();
+
+    expect(Validator::make(['starts_at' => $value], ['starts_at' => $field->getRules()])->passes())->toBe($passes);
+})->with([
+    'relative text' => ['tomorrow', false],
+    'relative text after a date' => ['2026-10-12 +1 day', false],
+    'a moment with a T' => ['2026-10-12T09:30', true],
+    'a moment with seconds and an offset' => ['2026-10-12T09:30:00Z', true],
+]);
+
+it('says a value it cannot read is no valid date', function () {
+    try {
+        FormConfig::make([Date::make('arrival_on')->minDate('2026-10-01')->validateBounds()])
+            ->validate(Request::create('/', 'POST', ['arrival_on' => 'tomorrow']));
+    } catch (ValidationException $e) {
+        expect($e->errors()['arrival_on'][0])->toBe('The arrival on field must be a valid date.');
+
+        return;
+    }
+
+    $this->fail('The value should have been rejected.');
+});
+
 it('validates the bounds of every date field when configured', function () {
     config()->set('form-builder.dates.validate_bounds', true);
 
