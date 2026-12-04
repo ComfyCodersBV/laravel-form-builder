@@ -130,27 +130,46 @@ class Repeater extends BaseField
 
     public function prepareForValidation(mixed $value): mixed
     {
+        return $this->mapRows($value, fn (BaseField $field, mixed $fieldValue): mixed => $field->prepareForValidation($fieldValue));
+    }
+
+    public function normalizeValue(mixed $value): mixed
+    {
+        return $this->mapRows($value, fn (BaseField $field, mixed $fieldValue): mixed => $field->normalizeValue($fieldValue));
+    }
+
+    /**
+     * @param  callable(BaseField, mixed): mixed  $map
+     */
+    private function mapRows(mixed $value, callable $map): mixed
+    {
         if (! is_array($value)) {
             return $value;
         }
 
-        return array_map(fn (mixed $row): mixed => $this->prepareRow($row), $value);
+        $fields = FieldTree::valueFields($this->subFields);
+
+        return array_map(fn (mixed $row): mixed => $this->mapRow($row, $fields, $map), $value);
     }
 
-    private function prepareRow(mixed $row): mixed
+    /**
+     * @param  list<BaseField>  $fields
+     * @param  callable(BaseField, mixed): mixed  $map
+     */
+    private function mapRow(mixed $row, array $fields, callable $map): mixed
     {
         if (! is_array($row)) {
             return $row;
         }
 
-        foreach ($this->subFields as $field) {
+        foreach ($fields as $field) {
             $subName = $field->getName();
 
             if (is_null($subName) || $subName === '' || ! array_key_exists($subName, $row)) {
                 continue;
             }
 
-            $row[$subName] = $field->prepareForValidation($row[$subName]);
+            $row[$subName] = $map($field, $row[$subName]);
         }
 
         return $row;

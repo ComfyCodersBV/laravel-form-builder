@@ -80,6 +80,10 @@ A `Section` inside a repeater row only groups its fields: they get rules as if t
 (`rows.*.email`), with their conditions read from the same row. The form, a `Section` and a `Repeater` row build
 their rules with the same pass, `FieldTree::rules()`.
 
+`validate()` prepares and normalizes the fields of each row as it does the fields of the form, sections in the row
+included: `Tags` becomes a list, a `Date` with a `timezone()` moves to the application timezone and `Money` becomes
+an integer or `null`.
+
 ## Date display format
 
 `'dates' => ['display_format' => 'DD-MM-YYYY']` in `config/form-builder.php` sends that `format` for every `Date` and

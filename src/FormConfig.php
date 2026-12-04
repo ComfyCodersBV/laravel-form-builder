@@ -586,25 +586,6 @@ class FormConfig implements JsonSerializable
      */
     protected function valueFields(array $fields): array
     {
-        $flattened = [];
-
-        foreach ($fields as $field) {
-            if ($field instanceof Section) {
-                $flattened = [
-                    ...$flattened,
-                    ...$this->valueFields($field->getFields()),
-                ];
-
-                continue;
-            }
-
-            if (! $field->submitsValue()) {
-                continue;
-            }
-
-            $flattened[] = $field;
-        }
-
-        return $flattened;
+        return FieldTree::valueFields($fields);
     }
 }

@@ -5,8 +5,10 @@ declare(strict_types=1);
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use TranquilTools\FormBuilder\AbstractForm;
+use TranquilTools\FormBuilder\Fields\DateTime;
 use TranquilTools\FormBuilder\Fields\Display;
 use TranquilTools\FormBuilder\Fields\File;
+use TranquilTools\FormBuilder\Fields\Money;
 use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Repeater;
 use TranquilTools\FormBuilder\Fields\Section;
@@ -181,4 +183,39 @@ it('validates the fields of a section inside a row', function () {
         ])))->toBe(['rows' => [['channel' => 'mail'], ['channel' => 'phone', 'phone' => '0612345678']]])
         ->and(fn () => $form->validate(Request::create('/', 'POST', ['rows' => [['channel' => 'phone']]])))
         ->toThrow(ValidationException::class);
+});
+
+it('prepares and normalizes the fields of each row', function () {
+    config()->set('app.timezone', 'UTC');
+
+    $form = FormConfig::make([
+        Repeater::make('rows')->fields([
+            Section::make()->fields([
+                Tags::make('labels'),
+            ]),
+            DateTime::make('starts_at')->timezone('Europe/Amsterdam'),
+            Money::make('price'),
+            Text::make('note'),
+        ]),
+    ]);
+
+    $validated = $form->validate(Request::create('/', 'POST', [
+        'rows' => [
+            ['labels' => 'a, b', 'starts_at' => '2026-07-01T12:00:00+02:00', 'price' => '1250', 'note' => 'x'],
+            ['labels' => '', 'starts_at' => null, 'price' => '', 'note' => null],
+        ],
+    ]));
+
+    expect($validated['rows'][0])->toBe(['labels' => ['a', 'b'], 'starts_at' => '2026-07-01 10:00:00', 'price' => 1250, 'note' => 'x'])
+        ->and($validated['rows'][1])->toBe(['labels' => [], 'starts_at' => null, 'price' => null, 'note' => null]);
+});
+
+it('normalizes rows and leaves other values alone', function () {
+    $repeater = Repeater::make('rows')->fields([
+        Money::make('price'),
+    ]);
+
+    expect($repeater->normalizeValue([['price' => '1250'], ['other' => 'x'], 'not a row']))
+        ->toBe([['price' => 1250], ['other' => 'x'], 'not a row'])
+        ->and($repeater->normalizeValue(null))->toBeNull();
 });

@@ -20,6 +20,11 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   dropped from the validated rows. The form, a `Section` and a `Repeater` now build their rules with one pass,
   `FieldTree::rules()`, so a repeater no longer skips a sub-field without a name or one that submits no value
   before asking it for rules. Such a field still adds no rule of its own.
+* `Repeater::normalizeValue()` normalizes each row with the `normalizeValue()` of its sub-fields, so `validate()`
+  returns rows with the same values as fields of the form: a `Date` or `DateTime` with a `timezone()` in the
+  application timezone, `Money` as an integer or `null`. Before this the rows came back as submitted. Preparing a row
+  for validation, and now normalizing it, also reaches the fields of a `Section` in the row, as the form does through
+  `FieldTree::valueFields()`.
 
 ## 1.26.4 - 2026-12-03
 * `Radio::isSafeHref()` drops control characters and spaces around a link and tabs and newlines inside it before
