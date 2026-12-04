@@ -219,3 +219,43 @@ it('normalizes rows and leaves other values alone', function () {
         ->toBe([['price' => 1250], ['other' => 'x'], 'not a row'])
         ->and($repeater->normalizeValue(null))->toBeNull();
 });
+
+it('validates and normalizes a section inside a section in a row', function () {
+    $form = FormConfig::make([
+        Repeater::make('rows')->fields([
+            Section::make()->fields([
+                Section::make()->fields([
+                    Money::make('price')->required(),
+                    Tags::make('labels'),
+                ]),
+            ]),
+        ]),
+    ]);
+
+    $rules = $form->getRules();
+
+    expect($rules['rows.*.price'])->toBe(['required', 'integer'])
+        ->and($rules['rows.*.labels'])->toBe(['nullable', 'array'])
+        ->and($form->validate(Request::create('/', 'POST', ['rows' => [['price' => '1250', 'labels' => 'a, b']]])))
+        ->toBe(['rows' => [['price' => 1250, 'labels' => ['a', 'b']]]]);
+});
+
+it('validates and normalizes a repeater inside a row', function () {
+    $form = FormConfig::make([
+        Repeater::make('rows')->fields([
+            Text::make('name')->required(),
+            Repeater::make('inner')->fields([
+                Money::make('p')->required(),
+            ]),
+        ]),
+    ]);
+
+    expect($form->getRules())->toBe([
+        'rows' => ['array'],
+        'rows.*.name' => ['required'],
+        'rows.*.inner' => ['array'],
+        'rows.*.inner.*.p' => ['required', 'integer'],
+    ])
+        ->and($form->validate(Request::create('/', 'POST', ['rows' => [['name' => 'A', 'inner' => [['p' => '5'], ['p' => 7]]]]])))
+        ->toBe(['rows' => [['name' => 'A', 'inner' => [['p' => 5], ['p' => 7]]]]]);
+});
