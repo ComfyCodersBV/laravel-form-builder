@@ -103,3 +103,83 @@ it('rejects a decimal amount', function () {
     FormConfig::make([Money::make('amount_cents')])
         ->validate(Request::create('/', 'POST', ['amount_cents' => '12.50']));
 })->throws(ValidationException::class);
+
+it('converts its bounds with the decimals that apply when the rule is built', function () {
+    $passes = fn (Money $money, mixed $value): bool => Validator::make(['a' => $value], ['a' => $money->getRules()])->passes();
+
+    $yen = Money::make('a')->maxValue(5)->currency('JPY');
+    $dinar = Money::make('a')->minValue(1.5)->decimals(3);
+
+    expect($yen->toSchema()['max'])->toBe(5)
+        ->and($passes($yen, 5))->toBeTrue()
+        ->and($passes($yen, 6))->toBeFalse()
+        ->and($dinar->toSchema()['min'])->toBe(1500)
+        ->and($passes($dinar, 1500))->toBeTrue()
+        ->and($passes($dinar, 1499))->toBeFalse()
+        ->and(Money::make('a')->unsigned()->currency('JPY')->toSchema()['min'])->toBe(0);
+});
+
+it('checks the bounds of every amount the integer rule accepts', function (mixed $value) {
+    $passes = Validator::make(['a' => $value], ['a' => Money::make('a')->maxValue(1000)->getRules()])->passes();
+
+    expect($passes)->toBeFalse();
+})->with([
+    'trailing newline' => "100001\n",
+    'leading space' => ' 100001',
+    'trailing space' => '100001 ',
+    'plus sign' => '+100001',
+    'whole float' => 100001.0,
+]);
+
+it('checks the bounds of a boolean the integer rule reads as one', function () {
+    $passes = Validator::make(['a' => true], ['a' => Money::make('a')->minValue(0.05)->getRules()])->passes();
+
+    expect($passes)->toBeFalse();
+});
+
+it('falls back to plain formatting for a locale the formatter refuses', function (string $locale) {
+    $rule = Money::make('a')->locale($locale)->maxValue(1000)->boundsRule();
+
+    expect($rule->format(100000))->toBe('€1,000.00');
+})->with([
+    'unknown' => 'xx',
+    'garbage' => 'garbage!!',
+    'too long' => str_repeat('a', 200),
+]);
+
+it('rejects an amount out of bounds for a locale the formatter refuses', function () {
+    $passes = Validator::make(['a' => 100001], ['a' => Money::make('a')->locale('xx')->maxValue(1000)->getRules()])->passes();
+
+    expect($passes)->toBeFalse();
+});
+
+it('keeps bounds a subclass sets in minor units', function () {
+    $field = new class extends Money
+    {
+        public function maxInCents(int $cents): static
+        {
+            $this->max = $cents;
+
+            return $this;
+        }
+    };
+
+    $field->maxInCents(500);
+
+    expect($field->toSchema()['max'])->toBe(500)
+        ->and(Validator::make(['a' => 501], ['a' => $field->getRules()])->passes())->toBeFalse();
+});
+
+it('never loosens a bound when it converts to minor units', function (Money $field, string $bound, int $expected, int $allowed, int $rejected) {
+    $passes = fn (mixed $value): bool => Validator::make(['a' => $value], ['a' => $field->getRules()])->passes();
+
+    expect($field->toSchema()[$bound])->toBe($expected)
+        ->and($passes($allowed))->toBeTrue()
+        ->and($passes($rejected))->toBeFalse();
+})->with([
+    'max between cents' => [fn () => Money::make('a')->maxValue(1.005), 'max', 100, 100, 101],
+    'max between yen' => [fn () => Money::make('a')->currency('JPY')->maxValue(5.5), 'max', 5, 5, 6],
+    'min between yen' => [fn () => Money::make('a')->currency('JPY')->minValue(5.5), 'min', 6, 6, 5],
+    'max with float error' => [fn () => Money::make('a')->maxValue(19.99), 'max', 1999, 1999, 2000],
+    'min with float error' => [fn () => Money::make('a')->minValue(0.29), 'min', 29, 29, 28],
+]);

@@ -2,6 +2,19 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.10 - 2026-12-04
+* `Money::minValue()` and `Money::maxValue()` keep the amount in major units and convert it to minor units when the rule
+  and the schema are built. Before this the amount was converted with the decimals known at call time, so
+  `->maxValue(5)->currency('JPY')` allowed 500 yen instead of 5.
+* `Money::minValue()` and `Money::maxValue()` round a bound between two minor units inwards: up for the minimum, down
+  for the maximum. Before this `->maxValue(5.5)->currency('JPY')` allowed 6 yen.
+* `MoneyBounds` checks every amount the `integer` rule accepts. Before this an amount with surrounding whitespace, a
+  plus sign, a whole float or `true` (`' 100001'`, `'+100001'`, `100001.0`) skipped the bounds check and passed
+  validation.
+* `MoneyBounds::format()` falls back to the plain formatting when `NumberFormatter` refuses the locale (for example `xx`
+  or a locale that is too long) or can not format the amount. Before this the `ValueError` or `IntlException` broke
+  validation with a server error.
+
 ## 1.26.9 - 2026-12-04
 * `Select::optionsFor()` reads the value of an option row the same way as a disabled option: the `optionValue` key, then
   `value`, then the key of a keyed list. Before this the dependent option rule only read the `optionValue` key, so rows

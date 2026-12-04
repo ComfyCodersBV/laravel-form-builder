@@ -50,6 +50,10 @@ class Money extends BaseField
 
     protected ?int $max = null;
 
+    protected int|float|null $minAmount = null;
+
+    protected int|float|null $maxAmount = null;
+
     public function currency(string $currency): static
     {
         $this->currency = strtoupper($currency);
@@ -73,6 +77,7 @@ class Money extends BaseField
 
     public function minValue(int|float $amount): static
     {
+        $this->minAmount = $amount;
         $this->min = $this->toMinorUnits($amount);
 
         return $this;
@@ -80,6 +85,7 @@ class Money extends BaseField
 
     public function maxValue(int|float $amount): static
     {
+        $this->maxAmount = $amount;
         $this->max = $this->toMinorUnits($amount);
 
         return $this;
@@ -151,13 +157,16 @@ class Money extends BaseField
 
     public function boundsRule(): ?MoneyBounds
     {
-        if (is_null($this->min) && is_null($this->max)) {
+        $min = $this->minInMinorUnits();
+        $max = $this->maxInMinorUnits();
+
+        if (is_null($min) && is_null($max)) {
             return null;
         }
 
         return new MoneyBounds(
-            $this->min,
-            $this->max,
+            $min,
+            $max,
             $this->getCurrency(),
             $this->getDecimals(),
             $this->locale,
@@ -187,8 +196,31 @@ class Money extends BaseField
             'currency' => $this->getCurrency(),
             'decimals' => $this->getDecimals(),
             'locale' => $this->locale,
-            'min' => $this->min,
-            'max' => $this->max,
+            'min' => $this->minInMinorUnits(),
+            'max' => $this->maxInMinorUnits(),
         ], fn (mixed $value): bool => ! is_null($value)));
+    }
+
+    private function minInMinorUnits(): ?int
+    {
+        if (is_null($this->minAmount)) {
+            return $this->min;
+        }
+
+        return (int) ceil($this->exactMinorUnits($this->minAmount));
+    }
+
+    private function maxInMinorUnits(): ?int
+    {
+        if (is_null($this->maxAmount)) {
+            return $this->max;
+        }
+
+        return (int) floor($this->exactMinorUnits($this->maxAmount));
+    }
+
+    private function exactMinorUnits(int|float $amount): float
+    {
+        return round($amount * (10 ** $this->getDecimals()), 6);
     }
 }
