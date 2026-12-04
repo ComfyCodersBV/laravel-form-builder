@@ -2,6 +2,28 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.6 - 2026-12-04
+* The `recaptcha` rule is implicit, as the validator extension and as `RecaptchaRule` (`$implicit = true`). A form with a
+  `Recaptcha` field now fails when `g-recaptcha-response` is missing or empty, with the `validation-failed` message.
+  Before this Laravel skipped the rule for a missing or empty value, so a request without a token passed without any
+  check. With `recaptcha.enabled` off a missing token still passes.
+* The `recaptcha` validator extension reports the message `RecaptchaRule::failureMessage()` returns, translated when
+  the form is validated. A missing secret key now shows `not-configured` instead of `validation-failed`, and the message
+  follows the locale of the request instead of the locale the application booted in. A `validation.recaptcha` line or a
+  custom message for the attribute still wins.
+* `deleteUrl()` on a `Button`, `DeleteButton` or `Submit` goes through the same check as a radio `href`: only a
+  relative URL or an `http`, `https`, `mailto` or `tel` URL ends up in the schema. Any other URL, such as `javascript:`
+  or `data:`, also with whitespace inside the scheme, is left out, so the button gets no `deleteUrl` key.
+* `FormBuilder::recaptchaJs()` URL-encodes the site key in the `render=` parameter of the script tag
+  (`rawurlencode`), so a site key cannot break out of the `src` attribute. A normal site key is unchanged.
+* `RecaptchaRule` fails closed on an answer from Google it cannot read: JSON that is no object (a string, number,
+  `null` or list), a body that is no JSON, a `success` that is not the boolean `true` (such as the string `"false"`), or
+  a `score` that is no number. A JSON string used to throw a `TypeError`, which gave a 500 instead of a validation
+  error. A token that is no string, such as an array, or only whitespace now fails with `validation-failed` without a
+  request to Google.
+* The `Recaptcha` field and `RecaptchaRule` read the default action and score from one place,
+  `RecaptchaRule::defaultAction()` and `RecaptchaRule::defaultScore()`. The schema and rules stay the same.
+
 ## 1.26.5 - 2026-12-04
 * `accept()` on a `Files` field, or on a `File` with `multiple()`, puts its `mimetypes:` rule on each file
   (`photos.*`) instead of on the list (`photos`). On the list the rule always failed, because a list is no file. On

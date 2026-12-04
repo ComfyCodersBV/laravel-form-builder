@@ -11,12 +11,24 @@ use Illuminate\Support\Facades\Http;
 
 class RecaptchaRule implements ValidationRule
 {
+    public bool $implicit = true;
+
     public function __construct(
         protected ?string $action = null,
         protected ?float $minScore = null,
     ) {
-        $this->action = $action ?? config('form-builder.recaptcha.default_action', 'submit');
-        $this->minScore = $minScore ?? config('form-builder.recaptcha.default_score', 0.5);
+        $this->action = $action ?? self::defaultAction();
+        $this->minScore = $minScore ?? self::defaultScore();
+    }
+
+    public static function defaultAction(): ?string
+    {
+        return config('form-builder.recaptcha.default_action', 'submit');
+    }
+
+    public static function defaultScore(): ?float
+    {
+        return config('form-builder.recaptcha.default_score', 0.5);
     }
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
@@ -30,14 +42,6 @@ class RecaptchaRule implements ValidationRule
         $fail($message);
     }
 
-    /**
-     * The reason this value is unacceptable, or null when it is fine.
-     *
-     * The decision lives here rather than in validate() so that the `recaptcha`
-     * validator registered on the Validator facade can reuse it. That extension
-     * has to answer with a boolean and has no $fail closure to hand over, and
-     * faking one would mean lying about the callable ValidationRule expects.
-     */
     public function failureMessage(mixed $value): ?string
     {
         if (! config('form-builder.recaptcha.enabled', true)) {
@@ -48,7 +52,7 @@ class RecaptchaRule implements ValidationRule
             return $this->translate('not-configured');
         }
 
-        if (empty($value)) {
+        if (! is_string($value) || trim($value) === '') {
             return $this->translate('validation-failed');
         }
 
@@ -58,27 +62,34 @@ class RecaptchaRule implements ValidationRule
                 'response' => $value,
                 'remoteip' => request()->ip(),
             ]);
-
-            if (! $response->successful()) {
-                return $this->translate('validation-failed');
-            }
-
-            $data = $response->json();
-
-            if (! $data['success']) {
-                return $this->translate('validation-failed');
-            }
-
-            if ($this->action && ($data['action'] ?? '') !== $this->action) {
-                return $this->translate('validation-failed');
-            }
-
-            $score = $data['score'] ?? 0;
-
-            if ($score < $this->minScore) {
-                return $this->translate('validation-failed');
-            }
         } catch (Exception $e) {
+            return $this->translate('validation-failed');
+        }
+
+        if (! $response->successful()) {
+            return $this->translate('validation-failed');
+        }
+
+        return $this->verify($response->json());
+    }
+
+    private function verify(mixed $data): ?string
+    {
+        if (! is_array($data) || ($data['success'] ?? null) !== true) {
+            return $this->translate('validation-failed');
+        }
+
+        if ($this->action && ($data['action'] ?? '') !== $this->action) {
+            return $this->translate('validation-failed');
+        }
+
+        $score = $data['score'] ?? 0;
+
+        if (! is_int($score) && ! is_float($score)) {
+            return $this->translate('validation-failed');
+        }
+
+        if ($score < $this->minScore) {
             return $this->translate('validation-failed');
         }
 

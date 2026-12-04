@@ -6,6 +6,7 @@ namespace TranquilTools\FormBuilder\Fields;
 
 use Illuminate\Support\HtmlString;
 use InvalidArgumentException;
+use TranquilTools\FormBuilder\SafeHref;
 
 class Button extends BaseField
 {
@@ -153,7 +154,7 @@ class Button extends BaseField
             'cancelLabel' => $this->cancelLabel,
             'confirmTitle' => $this->confirmTitle,
             'confirmMessage' => $this->confirmMessage,
-            'deleteUrl' => $this->deleteUrl,
+            'deleteUrl' => SafeHref::isSafe($this->deleteUrl) ? $this->deleteUrl : null,
             'variant' => $this->variant,
             'labelHtml' => $this->labelHtml,
             'ariaLabel' => $this->ariaLabel,

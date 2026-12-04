@@ -3,6 +3,7 @@
 namespace TranquilTools\FormBuilder\Tests;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Http;
 use Orchestra\Testbench\TestCase as Orchestra;
 use TranquilTools\FormBuilder\FormBuilderServiceProvider;
 
@@ -11,6 +12,8 @@ class TestCase extends Orchestra
     protected function setUp(): void
     {
         parent::setUp();
+
+        Http::preventStrayRequests();
 
         Factory::guessFactoryNamesUsing(
             fn (string $modelName) => 'TranquilTools\\FormBuilder\\Database\\Factories\\'.class_basename($modelName).'Factory'
