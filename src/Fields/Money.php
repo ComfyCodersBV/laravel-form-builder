@@ -46,9 +46,9 @@ class Money extends BaseField
 
     protected ?int $decimals = null;
 
-    protected ?int $min = null;
+    protected int|float|null $min = null;
 
-    protected ?int $max = null;
+    protected int|float|null $max = null;
 
     public function currency(string $currency): static
     {
@@ -73,14 +73,14 @@ class Money extends BaseField
 
     public function minValue(int|float $amount): static
     {
-        $this->min = $this->toMinorUnits($amount);
+        $this->min = $amount;
 
         return $this;
     }
 
     public function maxValue(int|float $amount): static
     {
-        $this->max = $this->toMinorUnits($amount);
+        $this->max = $amount;
 
         return $this;
     }
@@ -156,8 +156,8 @@ class Money extends BaseField
         }
 
         return new MoneyBounds(
-            $this->min,
-            $this->max,
+            $this->boundInMinorUnits($this->min),
+            $this->boundInMinorUnits($this->max),
             $this->getCurrency(),
             $this->getDecimals(),
             $this->locale,
@@ -187,8 +187,17 @@ class Money extends BaseField
             'currency' => $this->getCurrency(),
             'decimals' => $this->getDecimals(),
             'locale' => $this->locale,
-            'min' => $this->min,
-            'max' => $this->max,
+            'min' => $this->boundInMinorUnits($this->min),
+            'max' => $this->boundInMinorUnits($this->max),
         ], fn (mixed $value): bool => ! is_null($value)));
+    }
+
+    protected function boundInMinorUnits(int|float|null $amount): ?int
+    {
+        if (is_null($amount)) {
+            return null;
+        }
+
+        return $this->toMinorUnits($amount);
     }
 }

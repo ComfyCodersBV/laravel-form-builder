@@ -103,3 +103,18 @@ it('rejects a decimal amount', function () {
     FormConfig::make([Money::make('amount_cents')])
         ->validate(Request::create('/', 'POST', ['amount_cents' => '12.50']));
 })->throws(ValidationException::class);
+
+it('converts its bounds with the decimals that apply when the rule is built', function () {
+    $passes = fn (Money $money, mixed $value): bool => Validator::make(['a' => $value], ['a' => $money->getRules()])->passes();
+
+    $yen = Money::make('a')->maxValue(5)->currency('JPY');
+    $dinar = Money::make('a')->minValue(1.5)->decimals(3);
+
+    expect($yen->toSchema()['max'])->toBe(5)
+        ->and($passes($yen, 5))->toBeTrue()
+        ->and($passes($yen, 6))->toBeFalse()
+        ->and($dinar->toSchema()['min'])->toBe(1500)
+        ->and($passes($dinar, 1500))->toBeTrue()
+        ->and($passes($dinar, 1499))->toBeFalse()
+        ->and(Money::make('a')->unsigned()->currency('JPY')->toSchema()['min'])->toBe(0);
+});
