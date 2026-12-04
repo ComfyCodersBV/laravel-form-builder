@@ -12,6 +12,9 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   An empty optional file passes whether it arrives as `''` or as `null`. A repeater row sends `null` for an empty
   file, and `ConvertEmptyStringsToNull` turns `''` into `null`, so before this an optional file with `accept()` failed
   as "must be a file". A field without rules keeps no rules, and a `required()` field stays required.
+* A `Repeater` sub-field without rules gets an empty rule list (`'rows.*.note' => []`), as a field of the form does,
+  instead of no key. Laravel keeps only keys with a rule in the validated data, so such a sub-field was silently
+  dropped from each validated row when a sibling had rules. `nestedRules()` and `getRules()` now list it.
 
 ## 1.26.4 - 2026-12-03
 * `Radio::isSafeHref()` drops control characters and spaces around a link and tabs and newlines inside it before

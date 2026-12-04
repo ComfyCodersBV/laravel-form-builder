@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Http\Request;
 use TranquilTools\FormBuilder\AbstractForm;
+use TranquilTools\FormBuilder\Fields\Display;
 use TranquilTools\FormBuilder\Fields\File;
 use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Repeater;
@@ -66,6 +67,7 @@ it('expands sub-field rules into dotted wildcard rules', function () {
     expect($nested)->toBe([
         'ingredients.*.amount' => ['nullable', 'numeric'],
         'ingredients.*.name' => ['required', 'string'],
+        'ingredients.*.note' => [],
     ]);
 });
 
@@ -131,4 +133,25 @@ it('lets an optional file in a row stay empty', function () {
 
     expect($form->getRules()['rows.*.photo'])->toBe(['nullable', 'mimetypes:image/png'])
         ->and($validated)->toBe(['rows' => [['name' => 'Jane', 'photo' => null]]]);
+});
+
+it('keeps a sub-field without rules in the validated rows', function () {
+    $form = FormConfig::make([
+        Repeater::make('rows')->fields([
+            Text::make('name')->rules(['required', 'string']),
+            Text::make('note'),
+            Display::make('intro'),
+        ]),
+    ]);
+
+    expect($form->getRules())->toBe([
+        'rows' => ['array'],
+        'rows.*.name' => ['required', 'string'],
+        'rows.*.note' => [],
+    ])
+        ->and($form->validate(Request::create('/', 'POST', [
+            'rows' => [
+                ['name' => 'Jane', 'note' => 'Window seat'],
+            ],
+        ])))->toBe(['rows' => [['name' => 'Jane', 'note' => 'Window seat']]]);
 });

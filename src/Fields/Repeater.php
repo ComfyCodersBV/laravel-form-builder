@@ -129,10 +129,6 @@ class Repeater extends BaseField
             }
 
             foreach ($field->validationRules($rowScope) as $ruleName => $subRules) {
-                if ($subRules === []) {
-                    continue;
-                }
-
                 $rules["{$name}.*.{$ruleName}"] = $subRules;
             }
         }

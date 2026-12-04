@@ -70,6 +70,12 @@ form throws an `InvalidArgumentException` for a field (or remove flag) named aft
 such a field out of `getRules()`, `validate()`, the defaults and the reserved-name check, in sections and repeaters
 too. A renderer leaves it out of the payload.
 
+## Repeater rows
+
+Every sub-field of a `Repeater` that submits a value gets a rule key, also without rules (`'rows.*.note' => []`), as a
+field of the form does. Laravel keeps only keys with a rule in the validated data, so a sub-field without rules was
+dropped from each row.
+
 ## Date display format
 
 `'dates' => ['display_format' => 'DD-MM-YYYY']` in `config/form-builder.php` sends that `format` for every `Date` and
