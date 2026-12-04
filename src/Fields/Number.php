@@ -60,11 +60,15 @@ class Number extends BaseField
         return $this;
     }
 
-    public function toSchema(): array
+    /**
+     * @return array<string, mixed>
+     */
+    protected function schemaAttributes(): array
     {
-        $this->attributes['decrementLabel'] ??= trans('form-builder::fields.decrement');
-        $this->attributes['incrementLabel'] ??= trans('form-builder::fields.increment');
+        $attributes = parent::schemaAttributes();
+        $attributes['decrementLabel'] ??= trans('form-builder::fields.decrement');
+        $attributes['incrementLabel'] ??= trans('form-builder::fields.increment');
 
-        return parent::toSchema();
+        return $attributes;
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\App;
 use TranquilTools\FormBuilder\Fields\BaseField;
+use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Select;
 
 function renderedSchemaJson(BaseField $field): string
@@ -38,6 +39,14 @@ it('renders the same schema as before on every render', function (Closure $make,
             ->required(),
         '{"condition":null,"default":null,"label":null,"name":"country","rules":["required"],"type":"select","markRequired":true,"noResultsLabel":"Nothing","clearLabel":"Wipe","clearable":true,"searchPlaceholder":"Search...","choosePlaceholder":"Choose an option"}',
     ],
+    'number' => [
+        fn () => Number::make('amount')->step(5),
+        '{"condition":null,"default":null,"label":null,"name":"amount","rules":[],"type":"number","step":5,"decrementLabel":"Decrease","incrementLabel":"Increase"}',
+    ],
+    'number with an explicit label' => [
+        fn () => Number::make('amount')->attributes(['incrementLabel' => 'Up'])->minValue(1),
+        '{"condition":null,"default":null,"label":null,"name":"amount","rules":["nullable","numeric","min:1"],"type":"number","incrementLabel":"Up","min":1,"decrementLabel":"Decrease"}',
+    ],
 ]);
 
 it('translates the select labels in the locale of each render', function () {
@@ -59,4 +68,16 @@ it('drops the select clear label once the select is no longer clearable', functi
     $field->toSchema();
 
     expect($field->clearable(false)->toSchema())->not->toHaveKey('clearLabel');
+});
+
+it('translates the number stepper labels in the locale of each render', function () {
+    $field = Number::make('amount');
+    $field->toSchema();
+
+    App::setLocale('nl');
+
+    expect($field->toSchema())->toMatchArray([
+        'decrementLabel' => 'Verlagen',
+        'incrementLabel' => 'Verhogen',
+    ]);
 });
