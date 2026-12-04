@@ -46,9 +46,13 @@ class Money extends BaseField
 
     protected ?int $decimals = null;
 
-    protected int|float|null $min = null;
+    protected ?int $min = null;
 
-    protected int|float|null $max = null;
+    protected ?int $max = null;
+
+    protected int|float|null $minAmount = null;
+
+    protected int|float|null $maxAmount = null;
 
     public function currency(string $currency): static
     {
@@ -73,14 +77,16 @@ class Money extends BaseField
 
     public function minValue(int|float $amount): static
     {
-        $this->min = $amount;
+        $this->minAmount = $amount;
+        $this->min = $this->toMinorUnits($amount);
 
         return $this;
     }
 
     public function maxValue(int|float $amount): static
     {
-        $this->max = $amount;
+        $this->maxAmount = $amount;
+        $this->max = $this->toMinorUnits($amount);
 
         return $this;
     }
@@ -151,13 +157,16 @@ class Money extends BaseField
 
     public function boundsRule(): ?MoneyBounds
     {
-        if (is_null($this->min) && is_null($this->max)) {
+        $min = $this->minInMinorUnits();
+        $max = $this->maxInMinorUnits();
+
+        if (is_null($min) && is_null($max)) {
             return null;
         }
 
         return new MoneyBounds(
-            $this->boundInMinorUnits($this->min),
-            $this->boundInMinorUnits($this->max),
+            $min,
+            $max,
             $this->getCurrency(),
             $this->getDecimals(),
             $this->locale,
@@ -187,17 +196,26 @@ class Money extends BaseField
             'currency' => $this->getCurrency(),
             'decimals' => $this->getDecimals(),
             'locale' => $this->locale,
-            'min' => $this->boundInMinorUnits($this->min),
-            'max' => $this->boundInMinorUnits($this->max),
+            'min' => $this->minInMinorUnits(),
+            'max' => $this->maxInMinorUnits(),
         ], fn (mixed $value): bool => ! is_null($value)));
     }
 
-    protected function boundInMinorUnits(int|float|null $amount): ?int
+    private function minInMinorUnits(): ?int
     {
-        if (is_null($amount)) {
-            return null;
+        if (is_null($this->minAmount)) {
+            return $this->min;
         }
 
-        return $this->toMinorUnits($amount);
+        return $this->toMinorUnits($this->minAmount);
+    }
+
+    private function maxInMinorUnits(): ?int
+    {
+        if (is_null($this->maxAmount)) {
+            return $this->max;
+        }
+
+        return $this->toMinorUnits($this->maxAmount);
     }
 }

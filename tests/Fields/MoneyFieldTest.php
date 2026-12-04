@@ -146,3 +146,20 @@ it('rejects an amount out of bounds for a locale the formatter refuses', functio
 
     expect($passes)->toBeFalse();
 });
+
+it('keeps bounds a subclass sets in minor units', function () {
+    $field = new class extends Money
+    {
+        public function maxInCents(int $cents): static
+        {
+            $this->max = $cents;
+
+            return $this;
+        }
+    };
+
+    $field->maxInCents(500);
+
+    expect($field->toSchema()['max'])->toBe(500)
+        ->and(Validator::make(['a' => 501], ['a' => $field->getRules()])->passes())->toBeFalse();
+});
