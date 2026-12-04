@@ -17,8 +17,18 @@ class RecaptchaRule implements ValidationRule
         protected ?string $action = null,
         protected ?float $minScore = null,
     ) {
-        $this->action = $action ?? config('form-builder.recaptcha.default_action', 'submit');
-        $this->minScore = $minScore ?? config('form-builder.recaptcha.default_score', 0.5);
+        $this->action = $action ?? self::defaultAction();
+        $this->minScore = $minScore ?? self::defaultScore();
+    }
+
+    public static function defaultAction(): ?string
+    {
+        return config('form-builder.recaptcha.default_action', 'submit');
+    }
+
+    public static function defaultScore(): ?float
+    {
+        return config('form-builder.recaptcha.default_score', 0.5);
     }
 
     public function validate(string $attribute, mixed $value, Closure $fail): void

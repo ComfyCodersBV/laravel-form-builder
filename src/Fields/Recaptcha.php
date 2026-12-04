@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace TranquilTools\FormBuilder\Fields;
 
+use TranquilTools\FormBuilder\Rules\RecaptchaRule;
+
 class Recaptcha extends BaseField
 {
     protected string $type = 'recaptcha';
@@ -18,8 +20,8 @@ class Recaptcha extends BaseField
     {
         $instance = parent::make($name);
         $instance->siteKey = config('form-builder.recaptcha.site_key');
-        $instance->action = config('form-builder.recaptcha.default_action', 'submit');
-        $instance->minScore = config('form-builder.recaptcha.default_score', 0.5);
+        $instance->action = RecaptchaRule::defaultAction();
+        $instance->minScore = RecaptchaRule::defaultScore();
 
         return $instance;
     }

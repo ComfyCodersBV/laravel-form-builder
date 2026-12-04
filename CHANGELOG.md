@@ -20,6 +20,8 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   `null` or list), a body that is no JSON, or a `score` that is no number. A JSON string used to throw a `TypeError`,
   which gave a 500 instead of a validation error. A token that is no string, such as an array, or only whitespace now
   fails with `validation-failed` without a request to Google.
+* The `Recaptcha` field and `RecaptchaRule` read the default action and score from one place,
+  `RecaptchaRule::defaultAction()` and `RecaptchaRule::defaultScore()`. The schema and rules stay the same.
 
 ## 1.26.5 - 2026-12-04
 * `accept()` on a `Files` field, or on a `File` with `multiple()`, puts its `mimetypes:` rule on each file
