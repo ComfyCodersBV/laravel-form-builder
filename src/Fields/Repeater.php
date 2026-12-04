@@ -94,6 +94,32 @@ class Repeater extends BaseField
         return $this;
     }
 
+    public function getRules(): array
+    {
+        return [
+            ...parent::getRules(),
+            ...$this->countRules(),
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function countRules(): array
+    {
+        $rules = [];
+
+        if (isset($this->attributes['min'])) {
+            $rules[] = 'min:'.$this->attributes['min'];
+        }
+
+        if (isset($this->attributes['max'])) {
+            $rules[] = 'max:'.$this->attributes['max'];
+        }
+
+        return $rules;
+    }
+
     public function toSchema(): array
     {
         ConditionChain::apply($this->subFields);

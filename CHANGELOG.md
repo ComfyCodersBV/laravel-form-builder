@@ -25,6 +25,9 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   application timezone, `Money` as an integer or `null`. Before this the rows came back as submitted. Preparing a row
   for validation, and now normalizing it, also reaches the fields of a `Section` in the row, as the form does through
   `FieldTree::valueFields()`.
+* `Repeater::min()` and `max()` add `min:N` and `max:N` after the repeater's own rules, so the server checks the number
+  of rows as well: `Repeater::make('rows')->min(1)->max(3)` gives `['array', 'min:1', 'max:3']` in `getRules()` and in
+  the schema `rules`. Before this they only told the renderer. Setting them again replaces the earlier value.
 * `File` and `Files` share one check for a current file url and one way to name a file after its url. The output does
   not change.
 

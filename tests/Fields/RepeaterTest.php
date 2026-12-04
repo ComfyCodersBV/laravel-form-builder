@@ -259,3 +259,23 @@ it('validates and normalizes a repeater inside a row', function () {
         ->and($form->validate(Request::create('/', 'POST', ['rows' => [['name' => 'A', 'inner' => [['p' => '5'], ['p' => 7]]]]])))
         ->toBe(['rows' => [['name' => 'A', 'inner' => [['p' => 5], ['p' => 7]]]]]);
 });
+
+it('validates the minimum and maximum number of rows', function () {
+    $repeater = Repeater::make('rows')->min(1)->max(3)->fields([
+        Text::make('name'),
+    ]);
+    $form = FormConfig::make([$repeater]);
+
+    expect($form->getRules()['rows'])->toBe(['array', 'min:1', 'max:3'])
+        ->and($repeater->toSchema()['rules'])->toBe(['array', 'min:1', 'max:3'])
+        ->and($repeater->toSchema()['min'])->toBe(1)
+        ->and(Repeater::make('rows')->getRules())->toBe(['array'])
+        ->and(Repeater::make('rows')->required()->max(2)->getRules())->toBe(['array', 'required', 'max:2'])
+        ->and(fn () => $form->validate(Request::create('/', 'POST', ['rows' => []])))->toThrow(ValidationException::class)
+        ->and(fn () => $form->validate(Request::create('/', 'POST', ['rows' => array_fill(0, 4, ['name' => 'a'])])))->toThrow(ValidationException::class)
+        ->and($form->validate(Request::create('/', 'POST', ['rows' => [['name' => 'a']]])))->toBe(['rows' => [['name' => 'a']]]);
+});
+
+it('replaces the minimum and maximum when they are set again', function () {
+    expect(Repeater::make('rows')->min(1)->min(2)->max(5)->max(4)->getRules())->toBe(['array', 'min:2', 'max:4']);
+});

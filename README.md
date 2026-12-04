@@ -72,6 +72,9 @@ too. A renderer leaves it out of the payload.
 
 ## Repeater rows
 
+`->min(1)` and `->max(3)` on a `Repeater` add `min:1` and `max:3` after its `array` rule, so the server checks the
+number of rows too.
+
 Every sub-field of a `Repeater` that submits a value gets a rule key, also without rules (`'rows.*.note' => []`), as a
 field of the form does. Laravel keeps only keys with a rule in the validated data, so a sub-field without rules was
 dropped from each row.
