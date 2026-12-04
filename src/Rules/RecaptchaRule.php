@@ -42,14 +42,6 @@ class RecaptchaRule implements ValidationRule
         $fail($message);
     }
 
-    /**
-     * The reason this value is unacceptable, or null when it is fine.
-     *
-     * The decision lives here rather than in validate() so that the `recaptcha`
-     * validator registered on the Validator facade can reuse it. That extension
-     * has to answer with a boolean and has no $fail closure to hand over, and
-     * faking one would mean lying about the callable ValidationRule expects.
-     */
     public function failureMessage(mixed $value): ?string
     {
         if (! config('form-builder.recaptcha.enabled', true)) {
