@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\App;
 use TranquilTools\FormBuilder\Fields\BaseField;
+use TranquilTools\FormBuilder\Fields\Date;
+use TranquilTools\FormBuilder\Fields\DateTime;
 use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Select;
 
@@ -47,6 +49,26 @@ it('renders the same schema as before on every render', function (Closure $make,
         fn () => Number::make('amount')->attributes(['incrementLabel' => 'Up'])->minValue(1),
         '{"condition":null,"default":null,"label":null,"name":"amount","rules":["nullable","numeric","min:1"],"type":"number","incrementLabel":"Up","min":1,"decrementLabel":"Decrease"}',
     ],
+    'date' => [
+        fn () => Date::make('day'),
+        '{"condition":null,"default":null,"label":null,"name":"day","rules":[],"type":"date"}',
+    ],
+    'touch date' => [
+        fn () => Date::make('day')->touchPicker(),
+        '{"condition":null,"default":null,"label":null,"name":"day","rules":[],"type":"date","touch":true,"clearable":true}',
+    ],
+    'required touch date' => [
+        fn () => Date::make('day')->touchPicker()->required(),
+        '{"condition":null,"default":null,"label":null,"name":"day","rules":["required"],"type":"date","markRequired":true,"touch":true,"clearable":false}',
+    ],
+    'touch date with explicit clearable' => [
+        fn () => Date::make('day')->clearable(false)->touchPicker(),
+        '{"condition":null,"default":null,"label":null,"name":"day","rules":[],"type":"date","clearable":false,"touch":true}',
+    ],
+    'touch date time' => [
+        fn () => DateTime::make('at')->touchPicker()->format('d-m-Y H:i'),
+        '{"condition":null,"default":null,"label":null,"name":"at","rules":[],"type":"date","enableTime":true,"touch":true,"format":"d-m-Y H:i","clearable":true}',
+    ],
 ]);
 
 it('translates the select labels in the locale of each render', function () {
@@ -80,4 +102,11 @@ it('translates the number stepper labels in the locale of each render', function
         'decrementLabel' => 'Verlagen',
         'incrementLabel' => 'Verhogen',
     ]);
+});
+
+it('stops offering to clear a touch date once it is required after a render', function () {
+    $field = Date::make('day')->touchPicker();
+    $field->toSchema();
+
+    expect($field->required()->toSchema()['clearable'])->toBeFalse();
 });
