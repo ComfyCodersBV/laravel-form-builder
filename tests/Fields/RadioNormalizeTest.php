@@ -98,3 +98,34 @@ it('keeps a false value of an individual radio', function () {
         ],
     ]);
 });
+
+it('reads the disabled flag of an individual radio by its value', function () {
+    $normalized = Radio::normalize([
+        [
+            'type' => 'radio',
+            'name' => 'plan',
+            'value' => 'a',
+            'label' => 'A',
+            'disabled' => false,
+        ],
+        [
+            'type' => 'radio',
+            'name' => 'plan',
+            'value' => 'b',
+            'label' => 'B',
+            'disabled' => true,
+        ],
+    ]);
+
+    expect($normalized[0]['options'])->toBe([
+        [
+            'value' => 'a',
+            'label' => 'A',
+        ],
+        [
+            'value' => 'b',
+            'label' => 'B',
+            'disabled' => true,
+        ],
+    ]);
+});
