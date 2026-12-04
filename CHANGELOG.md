@@ -10,6 +10,10 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   nested list, fails the same way. `null` and an empty string still pass, also as the start or end of a range.
 * `DateBounds` compares moments only for values in that shape, so relative text such as `2026-10-12 +1 day` no longer
   reaches `Carbon::parse()`. A bound in another shape, such as `2026-10-12 next week`, is ignored like `today`.
+* `->validateBounds()` on a `DateTime` with a `timezone()` (or `dates.timezone` in the config) compares a bound with a
+  time in the field's timezone instead of the application timezone. The rule runs on the submitted value, before it
+  moves to the application timezone, so `minDate('2026-10-12 09:00')` means 09:00 on the field's wall clock and
+  `2026-10-12T09:00:00+02:00` passes in `Europe/Amsterdam`. Without a field timezone nothing changes.
 
 ## 1.26.6 - 2026-12-04
 * The `recaptcha` rule is implicit, as the validator extension and as `RecaptchaRule` (`$implicit = true`). A form with a

@@ -316,8 +316,10 @@ it('compares the moment when a field with a time has a bound with a time', funct
 })->with([
     'the bound itself' => ['2026-10-12 09:00', true],
     'a minute early' => ['2026-10-12 08:59', false],
-    'eleven o\'clock in Amsterdam' => ['2026-10-12T11:00:00+02:00', true],
-    'ten to eleven in Amsterdam' => ['2026-10-12T10:50:00+02:00', false],
+    'nine o\'clock in Amsterdam' => ['2026-10-12T09:00:00+02:00', true],
+    'ten to nine in Amsterdam' => ['2026-10-12T08:50:00+02:00', false],
+    'nine o\'clock in London' => ['2026-10-12T09:00:00+01:00', true],
+    'ten to nine in UTC' => ['2026-10-12T06:50:00Z', false],
 ]);
 
 it('compares calendar dates when a field with a time has a bound without one', function () {
