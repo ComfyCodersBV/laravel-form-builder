@@ -9,6 +9,9 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   major amount as `int|float|null` instead of minor units as `?int`.
 * `MoneyBounds` checks every amount the `integer` rule accepts. Before this an amount with surrounding whitespace, a
   plus sign or a whole float (`' 100001'`, `'+100001'`, `100001.0`) skipped the bounds check and passed validation.
+* `MoneyBounds::format()` falls back to the plain formatting when `NumberFormatter` refuses the locale (for example `xx`
+  or a locale that is too long) or can not format the amount. Before this the `ValueError` or `IntlException` broke
+  validation with a server error.
 
 ## 1.26.9 - 2026-12-04
 * `Select::optionsFor()` reads the value of an option row the same way as a disabled option: the `optionValue` key, then

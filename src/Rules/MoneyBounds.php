@@ -6,8 +6,10 @@ namespace TranquilTools\FormBuilder\Rules;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use IntlException;
 use JsonSerializable;
 use NumberFormatter;
+use ValueError;
 
 class MoneyBounds implements JsonSerializable, ValidationRule
 {
@@ -58,22 +60,30 @@ class MoneyBounds implements JsonSerializable, ValidationRule
         $amount = $minorUnits / (10 ** $this->decimals);
         $locale = $this->locale ?? app()->getLocale();
 
-        if (class_exists(NumberFormatter::class)) {
-            $formatter = new NumberFormatter($locale, NumberFormatter::CURRENCY);
-            $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, $this->decimals);
-            $formatted = $formatter->formatCurrency($amount, $this->currency);
-
-            if (is_string($formatted)) {
-                return $formatted;
-            }
-        }
-
-        return $this->fallbackFormat($amount, $locale);
+        return $this->intlFormat($amount, $locale) ?? $this->fallbackFormat($amount, $locale);
     }
 
     public function jsonSerialize(): string
     {
         return 'money_bounds:'.($this->min ?? '').','.($this->max ?? '');
+    }
+
+    private function intlFormat(float $amount, string $locale): ?string
+    {
+        if (! class_exists(NumberFormatter::class)) {
+            return null;
+        }
+
+        try {
+            $formatter = new NumberFormatter($locale, NumberFormatter::CURRENCY);
+        } catch (IntlException|ValueError) {
+            return null;
+        }
+
+        $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, $this->decimals);
+        $formatted = $formatter->formatCurrency($amount, $this->currency);
+
+        return is_string($formatted) ? $formatted : null;
     }
 
     private function fallbackFormat(float $amount, string $locale): string

@@ -130,3 +130,19 @@ it('checks the bounds of every amount the integer rule accepts', function (mixed
     'plus sign' => '+100001',
     'whole float' => 100001.0,
 ]);
+
+it('falls back to plain formatting for a locale the formatter refuses', function (string $locale) {
+    $rule = Money::make('a')->locale($locale)->maxValue(1000)->boundsRule();
+
+    expect($rule->format(100000))->toBe('€1,000.00');
+})->with([
+    'unknown' => 'xx',
+    'garbage' => 'garbage!!',
+    'too long' => str_repeat('a', 200),
+]);
+
+it('rejects an amount out of bounds for a locale the formatter refuses', function () {
+    $passes = Validator::make(['a' => 100001], ['a' => Money::make('a')->locale('xx')->maxValue(1000)->getRules()])->passes();
+
+    expect($passes)->toBeFalse();
+});
