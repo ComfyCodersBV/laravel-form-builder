@@ -238,3 +238,63 @@ it('lists a current file without a url a browser would run as a script', functio
         ['key' => 'b', 'name' => 'b.pdf', 'url' => '/files/b.pdf'],
     ]);
 });
+
+it('validates the accepted mimetypes on each file of a multiple upload', function (File $field) {
+    $form = FormConfig::make([$field]);
+
+    expect($form->getRules())->toBe([
+        'photos' => [],
+        'photos.*' => ['mimetypes:image/png'],
+    ])
+        ->and($field->toSchema()['accept'])->toBe(['image/png'])
+        ->and($field->toSchema()['rules'])->toBe([]);
+
+    $request = Request::create('/', 'POST', files: [
+        'photos' => [
+            UploadedFile::fake()->create('a.png', 5, 'image/png'),
+            UploadedFile::fake()->create('b.png', 5, 'image/png'),
+        ],
+    ]);
+
+    expect(array_keys($form->validate($request)))->toBe(['photos']);
+})->with([
+    'Files' => fn () => Files::make('photos')->accept('image/png'),
+    'File multiple, accept first' => fn () => File::make('photos')->accept('image/png')->multiple(),
+    'File multiple, accept last' => fn () => File::make('photos')->multiple()->accept('image/png'),
+]);
+
+it('puts the accepted mimetypes after the file rules of each file', function () {
+    $rules = Files::make('photos')
+        ->accept('image/png')
+        ->fileRules(['file', 'max:10'])
+        ->nestedRules();
+
+    expect($rules)->toBe([
+        'photos.*' => ['file', 'max:10', 'mimetypes:image/png'],
+    ]);
+});
+
+it('rejects a file of another type in a multiple upload', function () {
+    $form = FormConfig::make([Files::make('photos')->accept('image/png')]);
+
+    $request = Request::create('/', 'POST', files: [
+        'photos' => [
+            UploadedFile::fake()->create('a.png', 5, 'image/png'),
+            UploadedFile::fake()->create('b.pdf', 5, 'application/pdf'),
+        ],
+    ]);
+
+    try {
+        $form->validate($request);
+        $this->fail('The pdf should not pass.');
+    } catch (ValidationException $exception) {
+        expect(array_keys($exception->errors()))->toBe(['photos.1']);
+    }
+});
+
+it('replaces the mimetypes rule when accept is called again', function () {
+    expect(File::make('doc')->accept('image/png')->accept('application/pdf')->getRules())
+        ->toBe(['mimetypes:application/pdf'])
+        ->and(Files::make('docs')->accept('image/png')->accept('application/pdf')->nestedRules())
+        ->toBe(['docs.*' => ['mimetypes:application/pdf']]);
+});

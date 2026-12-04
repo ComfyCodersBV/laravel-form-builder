@@ -11,9 +11,13 @@ use TranquilTools\FormBuilder\SafeHref;
 class File extends BaseField
 {
     use HasMultiple;
-    use HasRemoveFlag;
+    use HasRemoveFlag {
+        nestedRules as removeFlagRules;
+    }
 
     protected string $type = 'file';
+
+    protected ?string $mimetypesRule = null;
 
     public function accept(array|string ...$mimetypes): static
     {
@@ -21,9 +25,71 @@ class File extends BaseField
 
         $this->attributes['accept'] = $mimetypes;
 
-        $this->rules[] = 'mimetypes:'.implode(',', $mimetypes);
+        $this->rules = $this->withoutMimetypesRule($this->rules);
+        $this->mimetypesRule = 'mimetypes:'.implode(',', $mimetypes);
+        $this->rules[] = $this->mimetypesRule;
 
         return $this;
+    }
+
+    public function getRules(): array
+    {
+        if (! $this->isMultiple()) {
+            return parent::getRules();
+        }
+
+        return $this->withoutMimetypesRule(parent::getRules());
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public function nestedRules(): array
+    {
+        $rules = $this->removeFlagRules();
+        $entryRules = $this->entryRules();
+        $name = $this->getName();
+
+        if ($entryRules === [] || is_null($name) || $name === '') {
+            return $rules;
+        }
+
+        return [
+            ...$rules,
+            "{$name}.*" => $entryRules,
+        ];
+    }
+
+    /**
+     * @return array<int, mixed>
+     */
+    protected function entryRules(): array
+    {
+        if (! $this->isMultiple() || is_null($this->mimetypesRule)) {
+            return [];
+        }
+
+        return [
+            $this->mimetypesRule,
+        ];
+    }
+
+    protected function isMultiple(): bool
+    {
+        return ($this->attributes['multiple'] ?? false) === true;
+    }
+
+    /**
+     * @param  array<int, mixed>  $rules
+     * @return array<int, mixed>
+     */
+    private function withoutMimetypesRule(array $rules): array
+    {
+        if (is_null($this->mimetypesRule)) {
+            return $rules;
+        }
+
+        return array_values(array_filter($rules, fn (mixed $rule): bool => $rule !== $this->mimetypesRule));
     }
 
     public function current(?string $url, ?string $name = null): static

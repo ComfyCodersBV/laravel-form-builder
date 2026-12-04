@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.5 - 2026-12-04
+* `accept()` on a `Files` field, or on a `File` with `multiple()`, puts its `mimetypes:` rule on each file
+  (`photos.*`) instead of on the list (`photos`). On the list the rule always failed, because a list is no file. On
+  `Files` it comes after the `fileRules()`, and the field's own `rules` in the schema no longer hold it. A single
+  `File` keeps the rule on the field. A second `accept()` replaces the rule of the first instead of adding one.
+
 ## 1.26.4 - 2026-12-03
 * `Radio::isSafeHref()` drops control characters and spaces around a link and tabs and newlines inside it before
   it checks the scheme, as a browser does. `"java\tscript:alert(1)"` and a link that starts with a form feed counted as

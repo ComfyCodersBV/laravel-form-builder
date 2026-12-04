@@ -76,20 +76,13 @@ class Files extends File
     }
 
     /**
-     * @return array<string, array<int, mixed>>
+     * @return array<int, mixed>
      */
-    public function nestedRules(): array
+    protected function entryRules(): array
     {
-        $rules = parent::nestedRules();
-        $name = $this->getName();
-
-        if ($this->fileRules === [] || is_null($name) || $name === '') {
-            return $rules;
-        }
-
         return [
-            ...$rules,
-            "{$name}.*" => $this->fileRules,
+            ...$this->fileRules,
+            ...parent::entryRules(),
         ];
     }
 
