@@ -145,15 +145,18 @@ class Button extends BaseField
         }
 
         $schema = parent::toSchema();
+        $confirmTitle = $this->schemaConfirmTitle();
+        $confirmMessage = $this->schemaConfirmMessage();
+        $cancelLabel = $this->cancelLabel;
 
-        if (! is_null($this->confirmTitle) || ! is_null($this->confirmMessage)) {
-            $this->cancelLabel ??= trans('form-builder::buttons.cancel');
+        if (! is_null($confirmTitle) || ! is_null($confirmMessage)) {
+            $cancelLabel ??= trans('form-builder::buttons.cancel');
         }
 
         return array_merge($schema, array_filter([
-            'cancelLabel' => $this->cancelLabel,
-            'confirmTitle' => $this->confirmTitle,
-            'confirmMessage' => $this->confirmMessage,
+            'cancelLabel' => $cancelLabel,
+            'confirmTitle' => $confirmTitle,
+            'confirmMessage' => $confirmMessage,
             'deleteUrl' => SafeHref::isSafe($this->deleteUrl) ? $this->deleteUrl : null,
             'variant' => $this->variant,
             'labelHtml' => $this->labelHtml,
@@ -163,5 +166,15 @@ class Button extends BaseField
             'emit' => $this->emit,
             'icon' => $this->resolvedIcon(),
         ]));
+    }
+
+    protected function schemaConfirmTitle(): ?string
+    {
+        return $this->confirmTitle;
+    }
+
+    protected function schemaConfirmMessage(): ?string
+    {
+        return $this->confirmMessage;
     }
 }

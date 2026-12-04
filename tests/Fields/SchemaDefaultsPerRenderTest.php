@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\App;
 use TranquilTools\FormBuilder\Fields\BaseField;
+use TranquilTools\FormBuilder\Fields\Button;
 use TranquilTools\FormBuilder\Fields\Date;
 use TranquilTools\FormBuilder\Fields\DateTime;
+use TranquilTools\FormBuilder\Fields\DeleteButton;
 use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Select;
+use TranquilTools\FormBuilder\Fields\Submit;
 use TranquilTools\FormBuilder\Fields\Time;
 
 function renderedSchemaJson(BaseField $field): string
@@ -82,6 +85,35 @@ it('renders the same schema as before on every render', function (Closure $make,
         fn () => Time::make('at')->clearable(false)->attributes(['clearLabel' => 'Wipe'])->min('08:00'),
         '{"condition":null,"default":null,"label":null,"name":"at","rules":["nullable","date_format:H:i","after_or_equal:08:00"],"type":"time","clearable":false,"clearLabel":"Wipe","min":"08:00","step":15}',
     ],
+    'button with a confirmation' => [
+        fn () => Button::make('go')->label('Go')->confirmTitle('Sure?'),
+        '{"condition":null,"default":null,"label":"Go","name":"go","rules":[],"type":"button","cancelLabel":"Cancel","confirmTitle":"Sure?"}',
+    ],
+    'button with an explicit cancel label' => [
+        fn () => Button::make('go')->label('Go')->confirmMessage('No undo')->cancelLabel('Back')->variant('danger'),
+        '{"condition":null,"default":null,"label":"Go","name":"go","rules":[],"type":"button","cancelLabel":"Back","confirmMessage":"No undo","variant":"danger"}',
+    ],
+    'submit' => [
+        fn () => Submit::make(),
+        '{"condition":null,"default":null,"label":"Save","name":null,"rules":[],"type":"submit"}',
+    ],
+    'submit with a label' => [
+        fn () => Submit::make('save')->label('Store'),
+        '{"condition":null,"default":null,"label":"Store","name":"save","rules":[],"type":"submit"}',
+    ],
+    'delete button' => [
+        fn () => DeleteButton::make('remove')->deleteUrl('/items/1'),
+        '{"condition":null,"default":null,"label":"Delete","name":"remove","rules":[],"type":"delete","cancelLabel":"Cancel","confirmTitle":"Are you sure?","confirmMessage":"This action cannot be undone. This will permanently delete this record.","deleteUrl":"/items/1"}',
+    ],
+    'delete button with explicit labels' => [
+        fn () => DeleteButton::make('remove')
+            ->label('Drop')
+            ->confirmTitle('Drop it?')
+            ->confirmMessage('Gone')
+            ->cancelLabel('Keep')
+            ->deleteUrl('/items/1'),
+        '{"condition":null,"default":null,"label":"Drop","name":"remove","rules":[],"type":"delete","cancelLabel":"Keep","confirmTitle":"Drop it?","confirmMessage":"Gone","deleteUrl":"/items/1"}',
+    ],
 ]);
 
 it('translates the select labels in the locale of each render', function () {
@@ -138,4 +170,36 @@ it('translates the time clear label in the locale of each render', function () {
     App::setLocale('nl');
 
     expect($field->toSchema()['clearLabel'])->toBe('Veld leegmaken');
+});
+
+it('translates the button cancel label in the locale of each render', function () {
+    $field = Button::make('go')->confirmTitle('Sure?');
+    $field->toSchema();
+
+    App::setLocale('nl');
+
+    expect($field->toSchema()['cancelLabel'])->toBe('Annuleren');
+});
+
+it('translates the submit label in the locale of each render', function () {
+    $field = Submit::make();
+    $field->toSchema();
+
+    App::setLocale('nl');
+
+    expect($field->toSchema()['label'])->toBe('Opslaan');
+});
+
+it('translates the delete button labels in the locale of each render', function () {
+    $field = DeleteButton::make('remove');
+    $field->toSchema();
+
+    App::setLocale('nl');
+
+    expect($field->toSchema())->toMatchArray([
+        'label' => 'Verwijderen',
+        'cancelLabel' => 'Annuleren',
+        'confirmTitle' => 'Weet je het zeker?',
+        'confirmMessage' => 'Deze actie kan niet ongedaan worden gemaakt. Dit record wordt permanent verwijderd.',
+    ]);
 });
