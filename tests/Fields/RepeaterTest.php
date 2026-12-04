@@ -279,3 +279,46 @@ it('validates the minimum and maximum number of rows', function () {
 it('replaces the minimum and maximum when they are set again', function () {
     expect(Repeater::make('rows')->min(1)->min(2)->max(5)->max(4)->getRules())->toBe(['array', 'min:2', 'max:4']);
 });
+
+it('names the sub-fields of each row after their labels', function () {
+    $form = FormConfig::make([
+        Repeater::make('rows')->label('Rows')->fields([
+            Text::make('name')->label('Name')->required(),
+            Section::make()->fields([
+                Tags::make('labels')->label('Labels'),
+            ]),
+            Repeater::make('inner')->fields([
+                Text::make('p')->label('Part'),
+            ]),
+            Text::make('note'),
+        ]),
+    ])->labelsAsAttributes();
+
+    expect($form->getAttributes())->toBe([
+        'rows' => 'Rows',
+        'rows.*.name' => 'Name',
+        'rows.*.labels' => 'Labels',
+        'rows.*.labels.*' => 'Labels',
+        'rows.*.inner.*.p' => 'Part',
+    ]);
+
+    try {
+        $form->validate(Request::create('/', 'POST', ['rows' => [['name' => '']]]));
+        $this->fail('The empty name should not pass.');
+    } catch (ValidationException $exception) {
+        expect($exception->errors()['rows.0.name'][0])->toBe('The Name field is required.');
+    }
+});
+
+it('names the sub-fields of a row only with labels as attributes', function () {
+    $form = FormConfig::make([
+        Repeater::make('rows')->fields([
+            Text::make('name')->label('Name'),
+            Tags::make('labels')->label('Labels'),
+        ]),
+    ]);
+
+    expect($form->getAttributes())->toBe([
+        'rows.*.labels.*' => 'Labels',
+    ]);
+});

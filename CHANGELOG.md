@@ -28,6 +28,12 @@ All notable changes to `laravel-form-builder` will be documented in this file.
 * `Repeater::min()` and `max()` add `min:N` and `max:N` after the repeater's own rules, so the server checks the number
   of rows as well: `Repeater::make('rows')->min(1)->max(3)` gives `['array', 'min:1', 'max:3']` in `getRules()` and in
   the schema `rules`. Before this they only told the renderer. Setting them again replaces the earlier value.
+* `getAttributes()` names the sub-fields of a `Repeater` row too, sections and nested repeaters in the row included.
+  With `labelsAsAttributes()` a sub-field `name` labelled "Name" in repeater `rows` adds `'rows.*.name' => 'Name'`,
+  so an error reads "The Name field is required." instead of "The rows.0.name field is required.". The attributes a
+  sub-field adds by itself get the row prefix as well, with or without `labelsAsAttributes()`: `Tags` adds
+  `'rows.*.labels.*'`, `Translatable` adds `'rows.*.title.en'`. A row key follows the key of its repeater, and
+  `Repeater::getFields()` returns the sub-fields.
 * `File` and `Files` share one check for a current file url and one way to name a file after its url. The output does
   not change.
 

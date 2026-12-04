@@ -12,6 +12,7 @@ use InvalidArgumentException;
 use JsonSerializable;
 use TranquilTools\FormBuilder\Fields\BaseField;
 use TranquilTools\FormBuilder\Fields\Radio;
+use TranquilTools\FormBuilder\Fields\Repeater;
 use TranquilTools\FormBuilder\Fields\Section;
 use TranquilTools\FormBuilder\Rules\RuleOrder;
 
@@ -482,13 +483,36 @@ class FormConfig implements JsonSerializable
      */
     public function getAttributes(): array
     {
+        return $this->attributesOf($this->getFields());
+    }
+
+    /**
+     * @param  array<int, BaseField>  $fields
+     * @return array<string, string>
+     */
+    protected function attributesOf(array $fields, string $prefix = ''): array
+    {
         $attributes = [];
 
-        foreach ($this->valueFields($this->getFields()) as $field) {
-            $attributes = [
-                ...$attributes,
+        foreach ($this->valueFields($fields) as $field) {
+            $own = [
                 ...$this->labelAttribute($field),
                 ...$field->validationAttributes(),
+            ];
+
+            foreach ($own as $key => $label) {
+                $attributes[$prefix.$key] = $label;
+            }
+
+            $name = $field->getName();
+
+            if (! $field instanceof Repeater || is_null($name) || $name === '') {
+                continue;
+            }
+
+            $attributes = [
+                ...$attributes,
+                ...$this->attributesOf($field->getFields(), "{$prefix}{$name}.*."),
             ];
         }
 

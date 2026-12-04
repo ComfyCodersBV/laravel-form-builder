@@ -31,6 +31,14 @@ class Repeater extends BaseField
         return $this;
     }
 
+    /**
+     * @return list<BaseField>
+     */
+    public function getFields(): array
+    {
+        return $this->subFields;
+    }
+
     public function addActionLabel(string $label): static
     {
         $this->attributes['addActionLabel'] = $label;

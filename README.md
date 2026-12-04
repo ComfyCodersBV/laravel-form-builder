@@ -87,6 +87,9 @@ their rules with the same pass, `FieldTree::rules()`.
 included: `Tags` becomes a list, a `Date` with a `timezone()` moves to the application timezone and `Money` becomes
 an integer or `null`.
 
+`getAttributes()` names the sub-fields of each row as well: with `labelsAsAttributes()` a sub-field `name` labelled
+"Name" adds `'rows.*.name' => 'Name'`.
+
 ## Date display format
 
 `'dates' => ['display_format' => 'DD-MM-YYYY']` in `config/form-builder.php` sends that `format` for every `Date` and
