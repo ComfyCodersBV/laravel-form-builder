@@ -80,3 +80,69 @@ it('places the grouped radios at the position of the first radio', function () {
         ->and($normalized[0]['options'])->toHaveCount(2)
         ->and($normalized[1]['name'])->toBe('middle');
 });
+
+it('keeps a false value of an individual radio', function () {
+    $normalized = Radio::normalize([
+        Radio::make('member')->value(true)->label('Yes')->toSchema(),
+        Radio::make('member')->value(false)->label('No')->toSchema(),
+    ]);
+
+    expect($normalized[0]['options'])->toBe([
+        [
+            'value' => true,
+            'label' => 'Yes',
+        ],
+        [
+            'value' => false,
+            'label' => 'No',
+        ],
+    ]);
+});
+
+it('reads the disabled flag of an individual radio by its value', function () {
+    $normalized = Radio::normalize([
+        [
+            'type' => 'radio',
+            'name' => 'plan',
+            'value' => 'a',
+            'label' => 'A',
+            'disabled' => false,
+        ],
+        [
+            'type' => 'radio',
+            'name' => 'plan',
+            'value' => 'b',
+            'label' => 'B',
+            'disabled' => true,
+        ],
+    ]);
+
+    expect($normalized[0]['options'])->toBe([
+        [
+            'value' => 'a',
+            'label' => 'A',
+        ],
+        [
+            'value' => 'b',
+            'label' => 'B',
+            'disabled' => true,
+        ],
+    ]);
+});
+
+it('leaves out a null value of an individual radio schema', function () {
+    $normalized = Radio::normalize([
+        [
+            'type' => 'radio',
+            'name' => 'plan',
+            'value' => null,
+            'label' => 'None',
+        ],
+    ]);
+
+    expect($normalized[0]['options'])->toBe([
+        [
+            'label' => 'None',
+        ],
+    ]);
+});

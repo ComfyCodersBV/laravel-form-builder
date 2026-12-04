@@ -152,6 +152,14 @@ class Select extends BaseField
             return null;
         }
 
+        return $this->optionRowValue($row, $key, $fromList);
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $row
+     */
+    protected function optionRowValue(array $row, int|string $key, bool $fromList): ?string
+    {
         $value = $row[$this->valueKey()] ?? $row['value'] ?? ($fromList ? null : $key);
 
         return is_scalar($value) ? (string) $value : null;
@@ -275,7 +283,7 @@ class Select extends BaseField
 
     /**
      * @param  array<int|string, Collection|array<int|string, mixed>>  $groups
-     * @return list<array<string, mixed>>
+     * @return list<array<int|string, mixed>>
      */
     protected function groupedRows(array $groups): array
     {
@@ -295,7 +303,7 @@ class Select extends BaseField
 
     /**
      * @param  Collection|array<int|string, mixed>  $options
-     * @return list<array<string, mixed>>
+     * @return list<array<int|string, mixed>>
      */
     protected function optionRows(Collection|array $options): array
     {
@@ -310,16 +318,14 @@ class Select extends BaseField
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<int|string, mixed>
      */
     protected function optionRow(int|string $value, mixed $option, bool $fromList): array
     {
-        if ($option instanceof Arrayable) {
-            return $option->toArray();
-        }
+        $row = $option instanceof Arrayable ? $option->toArray() : $option;
 
-        if (is_array($option)) {
-            return $option;
+        if (is_array($row)) {
+            return $this->keyedOptionRow($value, $row, $fromList);
         }
 
         $value = $fromList ? $option : $value;
@@ -331,6 +337,22 @@ class Select extends BaseField
     }
 
     /**
+     * @param  array<int|string, mixed>  $row
+     * @return array<int|string, mixed>
+     */
+    protected function keyedOptionRow(int|string $key, array $row, bool $fromList): array
+    {
+        if ($fromList || ($row['separator'] ?? false) || ! is_null($this->optionRowValue($row, $key, true))) {
+            return $row;
+        }
+
+        return [
+            $this->valueKey() => (string) $key,
+            ...$row,
+        ];
+    }
+
+    /**
      * @return array<string, list<string>>
      */
     protected function allowedValuesPerOption(): array
@@ -338,16 +360,37 @@ class Select extends BaseField
         $allowed = [];
 
         foreach ($this->optionsPerValue as $controllingValue => $options) {
-            $allowed[(string) $controllingValue] = array_map(
-                fn (array $row): string => is_scalar($row[$this->valueKey()] ?? null) ? (string) $row[$this->valueKey()] : '',
-                array_values(array_filter(
-                    $this->optionRows($options),
-                    fn (array $row): bool => ! ($row['disabled'] ?? false) && ! ($row['separator'] ?? false),
-                )),
-            );
+            $allowed[(string) $controllingValue] = $this->allowedValues($options);
         }
 
         return $allowed;
+    }
+
+    /**
+     * @param  Collection|array<int|string, mixed>  $options
+     * @return list<string>
+     */
+    protected function allowedValues(Collection|array $options): array
+    {
+        $options = $options instanceof Collection ? $options->all() : $options;
+        $fromList = array_is_list($options);
+        $values = [];
+
+        foreach ($options as $key => $option) {
+            $row = $this->optionRow($key, $option, $fromList);
+
+            if (($row['disabled'] ?? false) || ($row['separator'] ?? false)) {
+                continue;
+            }
+
+            $value = $this->optionRowValue($row, $key, $fromList);
+
+            if (! is_null($value)) {
+                $values[] = $value;
+            }
+        }
+
+        return $values;
     }
 
     protected function valueKey(): string

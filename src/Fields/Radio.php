@@ -239,11 +239,11 @@ class Radio extends BaseField
                     'label' => $schema['label'] ?? (string) $schema['value'],
                     'help' => $schema['help'] ?? null,
                     'description' => $schema['description'] ?? null,
-                    'disabled' => isset($schema['disabled']),
+                    'disabled' => (bool) ($schema['disabled'] ?? false),
                     'href' => $schema['href'] ?? null,
                     'linkLabel' => $schema['linkLabel'] ?? null,
                     'target' => $schema['linkTarget'] ?? null,
-                ], fn ($v) => $v !== null && $v !== false));
+                ], fn (mixed $v, string $key): bool => ! is_null($v) && ($v !== false || $key === 'value'), ARRAY_FILTER_USE_BOTH));
 
                 $skipIndex[$i] = true;
 

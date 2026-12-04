@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use TranquilTools\FormBuilder\Fields\Radio;
@@ -189,4 +190,166 @@ it('sends the code of the selected value', function () {
         ->toBe(['value' => 8010, 'label' => 'Rent', 'code' => '8010'])
         ->and(Select::make('post_id')->searchUrl('/search')->selected(8010, 'Rent', '')->toSchema()['selected'])
         ->toBe(['value' => 8010, 'label' => 'Rent']);
+});
+
+it('accepts dependent option rows that carry their value under value', function () {
+    $form = FormConfig::make([
+        Select::make('plan')->optionsFor('member', [
+            'yes' => [
+                [
+                    'value' => 'gold',
+                    'label' => 'Gold',
+                ],
+                [
+                    'value' => 'silver',
+                    'label' => 'Silver',
+                    'disabled' => true,
+                ],
+            ],
+        ]),
+    ]);
+
+    expect($form->validate(Request::create('/', 'POST', ['member' => 'yes', 'plan' => 'gold'])))
+        ->toBe(['plan' => 'gold'])
+        ->and(fn () => $form->validate(Request::create('/', 'POST', ['member' => 'yes', 'plan' => 'silver'])))
+        ->toThrow(ValidationException::class);
+});
+
+it('accepts the key of keyed dependent option rows without a value', function () {
+    $form = FormConfig::make([
+        Select::make('plan')->optionsFor('member', [
+            'yes' => [
+                7 => [
+                    'name' => 'Gold',
+                ],
+            ],
+        ]),
+    ]);
+
+    expect($form->validate(Request::create('/', 'POST', ['member' => 'yes', 'plan' => '7'])))
+        ->toBe(['plan' => '7']);
+});
+
+it('sends the key of keyed dependent option rows without a value', function () {
+    $schema = Select::make('plan')
+        ->optionsFor('member', [
+            'yes' => [
+                7 => [
+                    'name' => 'Gold',
+                ],
+                8 => [
+                    'value' => 'silver',
+                    'name' => 'Silver',
+                ],
+            ],
+        ])
+        ->toSchema();
+
+    expect($schema['dependentOptions']['options']['yes'])->toBe([
+        [
+            'id' => '7',
+            'name' => 'Gold',
+        ],
+        [
+            'value' => 'silver',
+            'name' => 'Silver',
+        ],
+    ]);
+});
+
+it('keeps the keys of keyed plain option rows as the map the frontend reads', function () {
+    $schema = Select::make('plan')
+        ->options([
+            7 => [
+                'name' => 'Gold',
+            ],
+            3 => [
+                'name' => 'Silver',
+            ],
+        ])
+        ->toSchema();
+
+    expect($schema['options'])->toBe([
+        7 => [
+            'name' => 'Gold',
+        ],
+        3 => [
+            'name' => 'Silver',
+        ],
+    ])
+        ->and($schema['optionOrder'])->toBe([
+            '7',
+            '3',
+        ]);
+});
+
+it('sends a keyed separator row without a value', function () {
+    $schema = Select::make('plan')
+        ->optionsFor('member', [
+            'yes' => [
+                7 => [
+                    'name' => 'Gold',
+                ],
+                'break' => [
+                    'separator' => true,
+                ],
+            ],
+        ])
+        ->toSchema();
+
+    expect($schema['dependentOptions']['options']['yes'][1])->toBe([
+        'separator' => true,
+    ]);
+});
+
+it('reads the key of a keyed arrayable dependent option row', function () {
+    $row = new class implements Arrayable
+    {
+        /**
+         * @return array<string, string>
+         */
+        public function toArray(): array
+        {
+            return [
+                'name' => 'Gold',
+            ];
+        }
+    };
+
+    $select = Select::make('plan')->optionsFor('member', [
+        'yes' => [
+            7 => $row,
+        ],
+    ]);
+
+    $form = FormConfig::make([
+        $select,
+    ]);
+
+    expect($select->toSchema()['dependentOptions']['options']['yes'])->toBe([
+        [
+            'id' => '7',
+            'name' => 'Gold',
+        ],
+    ])
+        ->and($form->validate(Request::create('/', 'POST', ['member' => 'yes', 'plan' => '7'])))
+        ->toBe(['plan' => '7']);
+});
+
+it('accepts dependent options given as a collection', function () {
+    $form = FormConfig::make([
+        Select::make('plan')->optionsFor('member', [
+            'yes' => collect([
+                [
+                    'value' => 'gold',
+                    'label' => 'Gold',
+                ],
+            ]),
+        ]),
+    ]);
+
+    expect($form->validate(Request::create('/', 'POST', ['member' => 'yes', 'plan' => 'gold'])))
+        ->toBe(['plan' => 'gold'])
+        ->and(fn () => $form->validate(Request::create('/', 'POST', ['member' => 'yes', 'plan' => 'silver'])))
+        ->toThrow(ValidationException::class);
 });
