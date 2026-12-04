@@ -7,6 +7,11 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   (`photos.*`) instead of on the list (`photos`). On the list the rule always failed, because a list is no file. On
   `Files` it comes after the `fileRules()`, and the field's own `rules` in the schema no longer hold it. A single
   `File` keeps the rule on the field. A second `accept()` replaces the rule of the first instead of adding one.
+* A `File` or `Files` field with rules but without `required` or `nullable` gets `nullable` in front of its rules, as
+  `Money` and `Tags` do. `File::make('photo')->accept('image/png')` now gives `['nullable', 'mimetypes:image/png']`.
+  An empty optional file passes whether it arrives as `''` or as `null`. A repeater row sends `null` for an empty
+  file, and `ConvertEmptyStringsToNull` turns `''` into `null`, so before this an optional file with `accept()` failed
+  as "must be a file". A field without rules keeps no rules, and a `required()` field stays required.
 
 ## 1.26.4 - 2026-12-03
 * `Radio::isSafeHref()` drops control characters and spaces around a link and tabs and newlines inside it before

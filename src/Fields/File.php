@@ -34,11 +34,18 @@ class File extends BaseField
 
     public function getRules(): array
     {
-        if (! $this->isMultiple()) {
-            return parent::getRules();
+        $rules = $this->isMultiple()
+            ? $this->withoutMimetypesRule(parent::getRules())
+            : parent::getRules();
+
+        if ($rules === [] || in_array('required', $rules, true) || in_array('nullable', $rules, true)) {
+            return $rules;
         }
 
-        return $this->withoutMimetypesRule(parent::getRules());
+        return [
+            'nullable',
+            ...$rules,
+        ];
     }
 
     /**

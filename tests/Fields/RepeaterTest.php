@@ -2,12 +2,15 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\Request;
 use TranquilTools\FormBuilder\AbstractForm;
+use TranquilTools\FormBuilder\Fields\File;
 use TranquilTools\FormBuilder\Fields\Number;
 use TranquilTools\FormBuilder\Fields\Repeater;
 use TranquilTools\FormBuilder\Fields\Tags;
 use TranquilTools\FormBuilder\Fields\Text;
 use TranquilTools\FormBuilder\Fields\Translatable;
+use TranquilTools\FormBuilder\FormConfig;
 
 it('serializes its sub-fields into the schema', function () {
     $schema = Repeater::make('ingredients')
@@ -110,4 +113,22 @@ it('prepares each row for validation and leaves other values alone', function ()
     expect($repeater->prepareForValidation([['labels' => 'a, b', 'note' => ' x '], 'not a row']))
         ->toBe([['labels' => ['a', 'b'], 'note' => ' x '], 'not a row'])
         ->and($repeater->prepareForValidation('not rows'))->toBe('not rows');
+});
+
+it('lets an optional file in a row stay empty', function () {
+    $form = FormConfig::make([
+        Repeater::make('rows')->fields([
+            Text::make('name')->rules(['required', 'string']),
+            File::make('photo')->accept('image/png'),
+        ]),
+    ]);
+
+    $validated = $form->validate(Request::create('/', 'POST', [
+        'rows' => [
+            ['name' => 'Jane', 'photo' => null],
+        ],
+    ]));
+
+    expect($form->getRules()['rows.*.photo'])->toBe(['nullable', 'mimetypes:image/png'])
+        ->and($validated)->toBe(['rows' => [['name' => 'Jane', 'photo' => null]]]);
 });
