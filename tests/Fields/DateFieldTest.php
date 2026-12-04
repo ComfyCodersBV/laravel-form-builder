@@ -254,6 +254,61 @@ it('validates min and max dates on the server', function (mixed $value, bool $pa
     'an empty value' => [null, true],
 ]);
 
+it('rejects a value it cannot read as a date when it validates the bounds', function (mixed $value, bool $passes) {
+    $field = Date::make('on')->minDate('2026-10-01')->maxDate('2026-10-31')->validateBounds();
+
+    expect(Validator::make(['on' => $value], ['on' => $field->getRules()])->passes())->toBe($passes);
+})->with([
+    'text' => ['foo', false],
+    'relative text' => ['tomorrow', false],
+    'a date with text after it' => ['2026-10-12 next week', false],
+    'a day that does not exist' => ['2026-02-30', false],
+    'an hour that does not exist' => ['2026-10-12 25:00', false],
+    'a number' => [20261012, false],
+    'a nested list' => [[['2026-10-12']], false],
+    'a range with text' => [['start' => '2026-10-02', 'end' => 'later'], false],
+    'a date with a trailing newline' => ["2026-10-12\n", false],
+    'an empty string' => ['', true],
+    'a range without an end' => [['start' => '2026-10-02', 'end' => null], true],
+    'a date with an offset' => ['2026-10-12T23:30:00-05:00', true],
+]);
+
+it('keeps enforcing a bound with a readable date prefix', function (string $bound, string $value, bool $passes) {
+    $field = DateTime::make('starts_at')->minDate($bound)->validateBounds();
+
+    expect(Validator::make(['starts_at' => $value], ['starts_at' => $field->getRules()])->passes())->toBe($passes);
+})->with([
+    'an hour without a leading zero, the day before' => ['2026-10-12 9:00', '2026-10-11 23:00', false],
+    'an hour without a leading zero, the same day' => ['2026-10-12 9:00', '2026-10-12 08:00', true],
+    'a long fraction, a minute early' => ['2026-10-12 09:00:00.1234567', '2026-10-12 08:59', false],
+    'a long fraction, on time' => ['2026-10-12 09:00:00.1234567', '2026-10-12 09:01', true],
+    'text after the date, the day before' => ['2026-10-12 next week', '2026-10-11 12:00', false],
+]);
+
+it('rejects a value it cannot read as a moment when the field has a time', function (string $value, bool $passes) {
+    $field = DateTime::make('starts_at')->minDate('2026-10-12 09:00')->validateBounds();
+
+    expect(Validator::make(['starts_at' => $value], ['starts_at' => $field->getRules()])->passes())->toBe($passes);
+})->with([
+    'relative text' => ['tomorrow', false],
+    'relative text after a date' => ['2026-10-12 +1 day', false],
+    'a moment with a T' => ['2026-10-12T09:30', true],
+    'a moment with seconds and an offset' => ['2026-10-12T09:30:00Z', true],
+]);
+
+it('says a value it cannot read is no valid date', function () {
+    try {
+        FormConfig::make([Date::make('arrival_on')->minDate('2026-10-01')->validateBounds()])
+            ->validate(Request::create('/', 'POST', ['arrival_on' => 'tomorrow']));
+    } catch (ValidationException $e) {
+        expect($e->errors()['arrival_on'][0])->toBe('The arrival on field must be a valid date.');
+
+        return;
+    }
+
+    $this->fail('The value should have been rejected.');
+});
+
 it('validates the bounds of every date field when configured', function () {
     config()->set('form-builder.dates.validate_bounds', true);
 
@@ -275,8 +330,10 @@ it('compares the moment when a field with a time has a bound with a time', funct
 })->with([
     'the bound itself' => ['2026-10-12 09:00', true],
     'a minute early' => ['2026-10-12 08:59', false],
-    'eleven o\'clock in Amsterdam' => ['2026-10-12T11:00:00+02:00', true],
-    'ten to eleven in Amsterdam' => ['2026-10-12T10:50:00+02:00', false],
+    'nine o\'clock in Amsterdam' => ['2026-10-12T09:00:00+02:00', true],
+    'ten to nine in Amsterdam' => ['2026-10-12T08:50:00+02:00', false],
+    'nine o\'clock in London' => ['2026-10-12T09:00:00+01:00', true],
+    'ten to nine in UTC' => ['2026-10-12T06:50:00Z', false],
 ]);
 
 it('compares calendar dates when a field with a time has a bound without one', function () {

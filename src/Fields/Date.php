@@ -179,6 +179,7 @@ class Date extends BaseField
             $this->attributes['minDate'] ?? null,
             $this->attributes['maxDate'] ?? null,
             (bool) ($this->attributes['enableTime'] ?? false),
+            $this->getTimezone(),
         );
 
         return $rule->isEmpty() ? null : $rule;
