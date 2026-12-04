@@ -190,3 +190,14 @@ it('fails a token that is no string without asking google', function () {
         ->toBe(trans('form-builder::recaptcha.validation-failed'));
     Http::assertNothingSent();
 });
+
+it('fails when google reports success as anything but true', function (mixed $success) {
+    Http::fake(['*' => Http::response(['success' => $success, 'action' => 'submit', 'score' => 0.9], 200)]);
+
+    expect(runRecaptcha(new RecaptchaRule('submit', 0.5), 'token'))
+        ->toBe(trans('form-builder::recaptcha.validation-failed'));
+})->with([
+    'string false' => ['false'],
+    'string true' => ['true'],
+    'one' => [1],
+]);

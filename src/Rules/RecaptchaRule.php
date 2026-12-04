@@ -83,7 +83,7 @@ class RecaptchaRule implements ValidationRule
 
     private function verify(mixed $data): ?string
     {
-        if (! is_array($data) || empty($data['success'])) {
+        if (! is_array($data) || ($data['success'] ?? null) !== true) {
             return $this->translate('validation-failed');
         }
 
