@@ -17,14 +17,14 @@ it('sets the accept attribute and a mimetypes rule', function () {
     $schema = File::make('doc')->accept('application/pdf', 'image/png')->toSchema();
 
     expect($schema['accept'])->toBe(['application/pdf', 'image/png'])
-        ->and($schema['rules'])->toBe(['mimetypes:application/pdf,image/png']);
+        ->and($schema['rules'])->toBe(['nullable', 'mimetypes:application/pdf,image/png']);
 });
 
 it('accepts mimetypes passed as an array', function () {
     $schema = File::make('doc')->accept(['image/jpeg', 'image/png'])->toSchema();
 
     expect($schema['accept'])->toBe(['image/jpeg', 'image/png'])
-        ->and($schema['rules'])->toBe(['mimetypes:image/jpeg,image/png']);
+        ->and($schema['rules'])->toBe(['nullable', 'mimetypes:image/jpeg,image/png']);
 });
 
 it('flags multiple selection', function () {
@@ -237,4 +237,88 @@ it('lists a current file without a url a browser would run as a script', functio
         ['key' => 'a', 'name' => 'a.pdf'],
         ['key' => 'b', 'name' => 'b.pdf', 'url' => '/files/b.pdf'],
     ]);
+});
+
+it('validates the accepted mimetypes on each file of a multiple upload', function (File $field) {
+    $form = FormConfig::make([$field]);
+
+    expect($form->getRules())->toBe([
+        'photos' => [],
+        'photos.*' => ['mimetypes:image/png'],
+    ])
+        ->and($field->toSchema()['accept'])->toBe(['image/png'])
+        ->and($field->toSchema()['rules'])->toBe([]);
+
+    $request = Request::create('/', 'POST', files: [
+        'photos' => [
+            UploadedFile::fake()->create('a.png', 5, 'image/png'),
+            UploadedFile::fake()->create('b.png', 5, 'image/png'),
+        ],
+    ]);
+
+    expect(array_keys($form->validate($request)))->toBe(['photos']);
+})->with([
+    'Files' => fn () => Files::make('photos')->accept('image/png'),
+    'File multiple, accept first' => fn () => File::make('photos')->accept('image/png')->multiple(),
+    'File multiple, accept last' => fn () => File::make('photos')->multiple()->accept('image/png'),
+]);
+
+it('puts the accepted mimetypes after the file rules of each file', function () {
+    $rules = Files::make('photos')
+        ->accept('image/png')
+        ->fileRules(['file', 'max:10'])
+        ->nestedRules();
+
+    expect($rules)->toBe([
+        'photos.*' => ['file', 'max:10', 'mimetypes:image/png'],
+    ]);
+});
+
+it('rejects a file of another type in a multiple upload', function () {
+    $form = FormConfig::make([Files::make('photos')->accept('image/png')]);
+
+    $request = Request::create('/', 'POST', files: [
+        'photos' => [
+            UploadedFile::fake()->create('a.png', 5, 'image/png'),
+            UploadedFile::fake()->create('b.pdf', 5, 'application/pdf'),
+        ],
+    ]);
+
+    try {
+        $form->validate($request);
+        $this->fail('The pdf should not pass.');
+    } catch (ValidationException $exception) {
+        expect(array_keys($exception->errors()))->toBe(['photos.1']);
+    }
+});
+
+it('replaces the mimetypes rule when accept is called again', function () {
+    expect(File::make('doc')->accept('image/png')->accept('application/pdf')->getRules())
+        ->toBe(['nullable', 'mimetypes:application/pdf'])
+        ->and(Files::make('docs')->accept('image/png')->accept('application/pdf')->nestedRules())
+        ->toBe(['docs.*' => ['mimetypes:application/pdf']]);
+});
+
+it('lets an optional file field stay empty', function (mixed $empty) {
+    $form = FormConfig::make([File::make('doc')->accept('application/pdf')]);
+
+    expect($form->getRules())->toBe(['doc' => ['nullable', 'mimetypes:application/pdf']])
+        ->and($form->validate(Request::create('/', 'POST', ['doc' => $empty])))->toBe(['doc' => $empty]);
+})->with([
+    'null' => [null],
+    'an empty string' => [''],
+]);
+
+it('keeps a required file field required', function () {
+    $form = FormConfig::make([File::make('doc')->required()->accept('application/pdf')]);
+
+    expect($form->getRules())->toBe(['doc' => ['required', 'mimetypes:application/pdf']])
+        ->and(fn () => $form->validate(Request::create('/', 'POST', ['doc' => null])))->toThrow(ValidationException::class);
+});
+
+it('adds nullable only to a file field with rules that is not required', function () {
+    expect(File::make('doc')->getRules())->toBe([])
+        ->and(File::make('doc')->rules(['nullable', 'max:10'])->getRules())->toBe(['nullable', 'max:10'])
+        ->and(Files::make('docs')->rules(['array'])->getRules())->toBe(['nullable', 'array'])
+        ->and(File::make('doc')->rules(['required_if:kind,upload', 'max:10'])->getRules())->toBe(['nullable', 'required_if:kind,upload', 'max:10']);
 });

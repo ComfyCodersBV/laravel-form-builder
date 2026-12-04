@@ -70,6 +70,26 @@ form throws an `InvalidArgumentException` for a field (or remove flag) named aft
 such a field out of `getRules()`, `validate()`, the defaults and the reserved-name check, in sections and repeaters
 too. A renderer leaves it out of the payload.
 
+## Repeater rows
+
+`->min(1)` and `->max(3)` on a `Repeater` add `min:1` and `max:3` after its `array` rule, so the server checks the
+number of rows too.
+
+Every sub-field of a `Repeater` that submits a value gets a rule key, also without rules (`'rows.*.note' => []`), as a
+field of the form does. Laravel keeps only keys with a rule in the validated data, so a sub-field without rules was
+dropped from each row.
+
+A `Section` inside a repeater row only groups its fields: they get rules as if they sat in the row itself
+(`rows.*.email`), with their conditions read from the same row. The form, a `Section` and a `Repeater` row build
+their rules with the same pass, `FieldTree::rules()`.
+
+`validate()` prepares and normalizes the fields of each row as it does the fields of the form, sections in the row
+included: `Tags` becomes a list, a `Date` with a `timezone()` moves to the application timezone and `Money` becomes
+an integer or `null`.
+
+`getAttributes()` names the sub-fields of each row as well: with `labelsAsAttributes()` a sub-field `name` labelled
+"Name" adds `'rows.*.name' => 'Name'`.
+
 ## Date display format
 
 `'dates' => ['display_format' => 'DD-MM-YYYY']` in `config/form-builder.php` sends that `format` for every `Date` and

@@ -2,6 +2,41 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.5 - 2026-12-04
+* `accept()` on a `Files` field, or on a `File` with `multiple()`, puts its `mimetypes:` rule on each file
+  (`photos.*`) instead of on the list (`photos`). On the list the rule always failed, because a list is no file. On
+  `Files` it comes after the `fileRules()`, and the field's own `rules` in the schema no longer hold it. A single
+  `File` keeps the rule on the field. A second `accept()` replaces the rule of the first instead of adding one.
+* A `File` or `Files` field with rules but without `required` or `nullable` gets `nullable` in front of its rules, as
+  `Money` and `Tags` do. `File::make('photo')->accept('image/png')` now gives `['nullable', 'mimetypes:image/png']`.
+  An empty optional file passes whether it arrives as `''` or as `null`. A repeater row sends `null` for an empty
+  file, and `ConvertEmptyStringsToNull` turns `''` into `null`, so before this an optional file with `accept()` failed
+  as "must be a file". A field without rules keeps no rules, and a `required()` field stays required.
+* A `Repeater` sub-field without rules gets an empty rule list (`'rows.*.note' => []`), as a field of the form does,
+  instead of no key. Laravel keeps only keys with a rule in the validated data, so such a sub-field was silently
+  dropped from each validated row when a sibling had rules. `nestedRules()` and `getRules()` now list it.
+* The fields of a `Section` inside a `Repeater` get their rules (`rows.*.email`), with conditions that read the same
+  row (`exclude_unless:rows.*.channel,phone`). The repeater skipped the section, so its fields were not validated and
+  dropped from the validated rows. The form, a `Section` and a `Repeater` now build their rules with one pass,
+  `FieldTree::rules()`, so a repeater no longer skips a sub-field without a name or one that submits no value
+  before asking it for rules. Such a field still adds no rule of its own.
+* `Repeater::normalizeValue()` normalizes each row with the `normalizeValue()` of its sub-fields, so `validate()`
+  returns rows with the same values as fields of the form: a `Date` or `DateTime` with a `timezone()` in the
+  application timezone, `Money` as an integer or `null`. Before this the rows came back as submitted. Preparing a row
+  for validation, and now normalizing it, also reaches the fields of a `Section` in the row, as the form does through
+  `FieldTree::valueFields()`.
+* `Repeater::min()` and `max()` add `min:N` and `max:N` after the repeater's own rules, so the server checks the number
+  of rows as well: `Repeater::make('rows')->min(1)->max(3)` gives `['array', 'min:1', 'max:3']` in `getRules()` and in
+  the schema `rules`. Before this they only told the renderer. Setting them again replaces the earlier value.
+* `getAttributes()` names the sub-fields of a `Repeater` row too, sections and nested repeaters in the row included.
+  With `labelsAsAttributes()` a sub-field `name` labelled "Name" in repeater `rows` adds `'rows.*.name' => 'Name'`,
+  so an error reads "The Name field is required." instead of "The rows.0.name field is required.". The attributes a
+  sub-field adds by itself get the row prefix as well, with or without `labelsAsAttributes()`: `Tags` adds
+  `'rows.*.labels.*'`, `Translatable` adds `'rows.*.title.en'`. A row key follows the key of its repeater, and
+  `Repeater::getFields()` returns the sub-fields.
+* `File` and `Files` share one check for a current file url and one way to name a file after its url. The output does
+  not change.
+
 ## 1.26.4 - 2026-12-03
 * `Radio::isSafeHref()` drops control characters and spaces around a link and tabs and newlines inside it before
   it checks the scheme, as a browser does. `"java\tscript:alert(1)"` and a link that starts with a form feed counted as
