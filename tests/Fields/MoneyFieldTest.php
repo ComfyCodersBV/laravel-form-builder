@@ -118,3 +118,15 @@ it('converts its bounds with the decimals that apply when the rule is built', fu
         ->and($passes($dinar, 1499))->toBeFalse()
         ->and(Money::make('a')->unsigned()->currency('JPY')->toSchema()['min'])->toBe(0);
 });
+
+it('checks the bounds of every amount the integer rule accepts', function (mixed $value) {
+    $passes = Validator::make(['a' => $value], ['a' => Money::make('a')->maxValue(1000)->getRules()])->passes();
+
+    expect($passes)->toBeFalse();
+})->with([
+    'trailing newline' => "100001\n",
+    'leading space' => ' 100001',
+    'trailing space' => '100001 ',
+    'plus sign' => '+100001',
+    'whole float' => 100001.0,
+]);

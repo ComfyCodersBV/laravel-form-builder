@@ -28,11 +28,15 @@ class MoneyBounds implements JsonSerializable, ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! is_int($value) && ! (is_string($value) && preg_match('/^-?\d+$/', $value) === 1)) {
+        if (! is_int($value) && ! is_float($value) && ! is_string($value)) {
             return;
         }
 
-        $amount = (int) $value;
+        $amount = filter_var($value, FILTER_VALIDATE_INT);
+
+        if ($amount === false) {
+            return;
+        }
 
         if (! is_null($this->min) && $amount < $this->min) {
             $fail('form-builder::validation.money-min')->translate([
