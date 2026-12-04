@@ -50,7 +50,7 @@ class RecaptchaRule implements ValidationRule
             return $this->translate('not-configured');
         }
 
-        if (empty($value)) {
+        if (! is_string($value) || trim($value) === '') {
             return $this->translate('validation-failed');
         }
 
@@ -60,27 +60,34 @@ class RecaptchaRule implements ValidationRule
                 'response' => $value,
                 'remoteip' => request()->ip(),
             ]);
-
-            if (! $response->successful()) {
-                return $this->translate('validation-failed');
-            }
-
-            $data = $response->json();
-
-            if (! $data['success']) {
-                return $this->translate('validation-failed');
-            }
-
-            if ($this->action && ($data['action'] ?? '') !== $this->action) {
-                return $this->translate('validation-failed');
-            }
-
-            $score = $data['score'] ?? 0;
-
-            if ($score < $this->minScore) {
-                return $this->translate('validation-failed');
-            }
         } catch (Exception $e) {
+            return $this->translate('validation-failed');
+        }
+
+        if (! $response->successful()) {
+            return $this->translate('validation-failed');
+        }
+
+        return $this->verify($response->json());
+    }
+
+    private function verify(mixed $data): ?string
+    {
+        if (! is_array($data) || empty($data['success'])) {
+            return $this->translate('validation-failed');
+        }
+
+        if ($this->action && ($data['action'] ?? '') !== $this->action) {
+            return $this->translate('validation-failed');
+        }
+
+        $score = $data['score'] ?? 0;
+
+        if (! is_int($score) && ! is_float($score)) {
+            return $this->translate('validation-failed');
+        }
+
+        if ($score < $this->minScore) {
             return $this->translate('validation-failed');
         }
 

@@ -162,3 +162,31 @@ it('lets a custom message win over the recaptcha rule string message', function 
 
     expect($validator->errors()->first('g-recaptcha-response'))->toBe('Are you a robot?');
 });
+
+it('fails when google answers with json that is no object', function (string $body) {
+    Http::fake(['*' => Http::response($body, 200)]);
+
+    expect(runRecaptcha(new RecaptchaRule, 'token'))
+        ->toBe(trans('form-builder::recaptcha.validation-failed'));
+})->with([
+    'string' => ['"success"'],
+    'number' => ['42'],
+    'null' => ['null'],
+    'list' => ['[true]'],
+    'no json' => ['<html></html>'],
+]);
+
+it('fails when google answers with a score that is no number', function () {
+    Http::fake(['*' => Http::response(['success' => true, 'action' => 'submit', 'score' => 'high'], 200)]);
+
+    expect(runRecaptcha(new RecaptchaRule('submit', 0.5), 'token'))
+        ->toBe(trans('form-builder::recaptcha.validation-failed'));
+});
+
+it('fails a token that is no string without asking google', function () {
+    Http::fake();
+
+    expect(runRecaptcha(new RecaptchaRule, ['token']))
+        ->toBe(trans('form-builder::recaptcha.validation-failed'));
+    Http::assertNothingSent();
+});

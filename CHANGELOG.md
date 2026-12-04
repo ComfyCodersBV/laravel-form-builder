@@ -16,6 +16,10 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   or `data:`, also with whitespace inside the scheme, is left out, so the button gets no `deleteUrl` key.
 * `FormBuilder::recaptchaJs()` URL-encodes the site key in the `render=` parameter of the script tag
   (`rawurlencode`), so a site key cannot break out of the `src` attribute. A normal site key is unchanged.
+* `RecaptchaRule` fails closed on an answer from Google it cannot read: JSON that is no object (a string, number,
+  `null` or list), a body that is no JSON, or a `score` that is no number. A JSON string used to throw a `TypeError`,
+  which gave a 500 instead of a validation error. A token that is no string, such as an array, or only whitespace now
+  fails with `validation-failed` without a request to Google.
 
 ## 1.26.5 - 2026-12-04
 * `accept()` on a `Files` field, or on a `File` with `multiple()`, puts its `mimetypes:` rule on each file
