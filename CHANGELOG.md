@@ -14,6 +14,8 @@ All notable changes to `laravel-form-builder` will be documented in this file.
 * `deleteUrl()` on a `Button`, `DeleteButton` or `Submit` goes through the same check as a radio `href`: only a
   relative URL or an `http`, `https`, `mailto` or `tel` URL ends up in the schema. Any other URL, such as `javascript:`
   or `data:`, also with whitespace inside the scheme, is left out, so the button gets no `deleteUrl` key.
+* `FormBuilder::recaptchaJs()` URL-encodes the site key in the `render=` parameter of the script tag
+  (`rawurlencode`), so a site key cannot break out of the `src` attribute. A normal site key is unchanged.
 
 ## 1.26.5 - 2026-12-04
 * `accept()` on a `Files` field, or on a `File` with `multiple()`, puts its `mimetypes:` rule on each file
