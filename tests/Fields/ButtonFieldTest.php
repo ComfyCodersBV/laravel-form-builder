@@ -137,3 +137,22 @@ it('lets a submit button override or drop the app-wide submit icon', function ()
 it('sends no submit icon without an app-wide default', function () {
     expect(Submit::make()->toSchema())->not->toHaveKey('icon');
 });
+
+it('drops an unsafe delete url from a button', function (string $class, string $url) {
+    $schema = $class::make()->deleteUrl($url)->toSchema();
+
+    expect($schema)->not->toHaveKey('deleteUrl');
+})->with([
+    'button' => [Button::class, 'javascript:alert(1)'],
+    'delete button' => [DeleteButton::class, 'javascript:alert(1)'],
+    'submit' => [Submit::class, 'javascript:alert(1)'],
+    'whitespace in the scheme' => [DeleteButton::class, " java\tscript:alert(1)"],
+    'data url' => [DeleteButton::class, 'data:text/html,<script>alert(1)</script>'],
+]);
+
+it('keeps a safe delete url on a delete button', function (string $url) {
+    expect(DeleteButton::make()->deleteUrl($url)->toSchema()['deleteUrl'])->toBe($url);
+})->with([
+    'relative' => ['/items/1'],
+    'absolute' => ['https://example.com/items/1'],
+]);

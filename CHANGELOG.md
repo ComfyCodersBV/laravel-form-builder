@@ -11,6 +11,9 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   the form is validated. A missing secret key now shows `not-configured` instead of `validation-failed`, and the message
   follows the locale of the request instead of the locale the application booted in. A `validation.recaptcha` line or a
   custom message for the attribute still wins.
+* `deleteUrl()` on a `Button`, `DeleteButton` or `Submit` goes through the same check as a radio `href`: only a
+  relative URL or an `http`, `https`, `mailto` or `tel` URL ends up in the schema. Any other URL, such as `javascript:`
+  or `data:`, also with whitespace inside the scheme, is left out, so the button gets no `deleteUrl` key.
 
 ## 1.26.5 - 2026-12-04
 * `accept()` on a `Files` field, or on a `File` with `multiple()`, puts its `mimetypes:` rule on each file
