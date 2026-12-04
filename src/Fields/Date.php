@@ -179,7 +179,7 @@ class Date extends BaseField
             $this->attributes['minDate'] ?? null,
             $this->attributes['maxDate'] ?? null,
             (bool) ($this->attributes['enableTime'] ?? false),
-            $this->getTimezone(),
+            $this->boundsTimezone(),
         );
 
         return $rule->isEmpty() ? null : $rule;
@@ -304,6 +304,17 @@ class Date extends BaseField
             'timezone' => $timezone,
             'serverTimezone' => $this->applicationTimezone(),
         ]);
+    }
+
+    private function boundsTimezone(): ?string
+    {
+        $timezone = $this->getTimezone();
+
+        if ($timezone === self::BROWSER_TIMEZONE) {
+            return null;
+        }
+
+        return $timezone;
     }
 
     private function toApplicationTimezone(mixed $value): mixed

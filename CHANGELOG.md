@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.26.8 - 2026-12-04
+* `->validateBounds()` on a `DateTime` with the `browser` timezone (`->timezone(Date::BROWSER_TIMEZONE)` or
+  `dates.timezone` set to `browser`) no longer throws `InvalidTimeZoneException` on a bound with a time. Since 1.26.7
+  the field's timezone reached `DateBounds`, which can not read `browser`. Such a bound compares in the application
+  timezone again, as before 1.26.7.
+
 ## 1.26.7 - 2026-12-04
 * `DateBounds` rejects a value it cannot read as a date with Laravel's `validation.date` message. Before this a value
   such as `foo` or `tomorrow` passed the min and max check, and a `Date` field has no `date` rule of its own, so it got
