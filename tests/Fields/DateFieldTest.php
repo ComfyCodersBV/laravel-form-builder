@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use TranquilTools\FormBuilder\Fields\Date;
 use TranquilTools\FormBuilder\Fields\DateTime;
+use TranquilTools\FormBuilder\Fields\Repeater;
 use TranquilTools\FormBuilder\FormConfig;
 
 it('renders the date type', function () {
@@ -29,6 +30,116 @@ it('stores min and max dates', function () {
 
     expect($schema['minDate'])->toBe('2026-01-01')
         ->and($schema['maxDate'])->toBe('2026-12-31');
+});
+
+it('sends the fields its min and max dates follow', function () {
+    $schema = DateTime::make('ends_at')
+        ->minDate('2026-01-01')
+        ->minDateFrom('starts_at')
+        ->maxDateFrom('deadline_at')
+        ->toSchema();
+
+    expect($schema['minDate'])->toBe('2026-01-01')
+        ->and($schema['minDateFrom'])->toBe('starts_at')
+        ->and($schema['maxDateFrom'])->toBe('deadline_at')
+        ->and(Date::make('on')->toSchema())->not->toHaveKeys(['minDateFrom', 'maxDateFrom']);
+});
+
+it('refuses a min or max date from a field without a name', function (string $method) {
+    Date::make('ends_on')->{$method}(' ');
+})->with([
+    'minDateFrom',
+    'maxDateFrom',
+])->throws(InvalidArgumentException::class, 'The field "ends_on" takes its bound from a field without a name.');
+
+it('leaves a min date from another field to the browser unless asked', function () {
+    $field = Date::make('ends_on')->minDateFrom('starts_on');
+
+    expect($field->boundsRule())->toBeNull()
+        ->and(Validator::make(['starts_on' => '2026-12-19', 'ends_on' => '2026-12-01'], ['ends_on' => $field->getRules()])->passes())->toBeTrue();
+});
+
+it('validates a min date from another field on its calendar date', function (?string $startsAt, string $endsAt, bool $passes) {
+    $field = DateTime::make('ends_at')->minDateFrom('starts_at')->validateBounds();
+
+    expect(Validator::make(['starts_at' => $startsAt, 'ends_at' => $endsAt], ['ends_at' => $field->getRules()])->passes())->toBe($passes);
+})->with([
+    'a later day' => ['2026-12-19 19:00', '2026-12-20 01:00', true],
+    'an earlier time on the same day' => ['2026-12-19 19:00', '2026-12-19 08:00', true],
+    'the day before' => ['2026-12-19 19:00', '2026-12-18 23:00', false],
+    'the day before an offset value' => ['2026-12-19T19:00:00+01:00', '2026-12-18T23:00:00+01:00', false],
+    'an empty other field' => [null, '2026-01-01 10:00', true],
+    'another field it cannot read' => ['tomorrow', '2026-01-01 10:00', true],
+]);
+
+it('validates a max date from another field', function (?string $deadline, string $value, bool $passes) {
+    $field = Date::make('sent_on')->maxDateFrom('deadline_on')->validateBounds();
+
+    expect(Validator::make(['deadline_on' => $deadline, 'sent_on' => $value], ['sent_on' => $field->getRules()])->passes())->toBe($passes);
+})->with([
+    'the same day' => ['2026-12-19', '2026-12-19', true],
+    'the day after' => ['2026-12-19', '2026-12-20', false],
+    'an empty other field' => [null, '2030-01-01', true],
+]);
+
+it('takes the stricter of a fixed bound and a bound from another field', function (string $startsOn, string $endsOn, bool $passes) {
+    $field = Date::make('ends_on')
+        ->minDate('2026-12-10')
+        ->minDateFrom('starts_on')
+        ->maxDate('2026-12-31')
+        ->maxDateFrom('deadline_on')
+        ->validateBounds();
+
+    $data = [
+        'starts_on' => $startsOn,
+        'deadline_on' => '2026-12-24',
+        'ends_on' => $endsOn,
+    ];
+
+    expect(Validator::make($data, ['ends_on' => $field->getRules()])->passes())->toBe($passes);
+})->with([
+    'the fixed min wins over an earlier start' => ['2026-12-01', '2026-12-09', false],
+    'the start wins over an earlier fixed min' => ['2026-12-19', '2026-12-18', false],
+    'on the start' => ['2026-12-19', '2026-12-19', true],
+    'the deadline wins over a later fixed max' => ['2026-12-19', '2026-12-27', false],
+    'on the deadline' => ['2026-12-19', '2026-12-24', true],
+]);
+
+it('says which date from another field a date crossed', function () {
+    try {
+        FormConfig::make([
+            Date::make('starts_on'),
+            Date::make('ends_on')->minDate('2026-12-01')->minDateFrom('starts_on')->validateBounds(),
+        ])->validate(Request::create('/', 'POST', ['starts_on' => '2026-12-19', 'ends_on' => '2026-12-18']));
+    } catch (ValidationException $e) {
+        expect($e->errors()['ends_on'][0])->toBe('The ends on must be on or after 2026-12-19.');
+
+        return;
+    }
+
+    $this->fail('The date should have been rejected.');
+});
+
+it('reads the other field from the same repeater row', function () {
+    $form = FormConfig::make([
+        Repeater::make('slots')->fields([
+            Date::make('starts_on'),
+            Date::make('ends_on')->minDateFrom('starts_on')->validateBounds(),
+        ]),
+    ]);
+
+    try {
+        $form->validate(Request::create('/', 'POST', ['slots' => [
+            ['starts_on' => '2026-12-01', 'ends_on' => '2026-12-02'],
+            ['starts_on' => '2026-12-19', 'ends_on' => '2026-12-18'],
+        ]]));
+    } catch (ValidationException $e) {
+        expect(array_keys($e->errors()))->toBe(['slots.1.ends_on']);
+
+        return;
+    }
+
+    $this->fail('The second row should have been rejected.');
 });
 
 it('clamps the week start to sunday or monday', function () {

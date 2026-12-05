@@ -104,6 +104,20 @@ class Date extends BaseField
         return $this;
     }
 
+    public function minDateFrom(string $field): static
+    {
+        $this->attributes['minDateFrom'] = $this->linkedFieldName($field, 'minDateFrom');
+
+        return $this;
+    }
+
+    public function maxDateFrom(string $field): static
+    {
+        $this->attributes['maxDateFrom'] = $this->linkedFieldName($field, 'maxDateFrom');
+
+        return $this;
+    }
+
     /**
      * @param  array<int, int>  $weekdays
      */
@@ -180,6 +194,9 @@ class Date extends BaseField
             $this->attributes['maxDate'] ?? null,
             (bool) ($this->attributes['enableTime'] ?? false),
             $this->boundsTimezone(),
+            $this->attributes['minDateFrom'] ?? null,
+            $this->attributes['maxDateFrom'] ?? null,
+            $this->getName(),
         );
 
         return $rule->isEmpty() ? null : $rule;
@@ -304,6 +321,19 @@ class Date extends BaseField
             'timezone' => $timezone,
             'serverTimezone' => $this->applicationTimezone(),
         ]);
+    }
+
+    private function linkedFieldName(string $field, string $method): string
+    {
+        if (trim($field) === '') {
+            throw new InvalidArgumentException(sprintf(
+                'The field "%s" takes its bound from a field without a name. Pass the name of that field, for example ->%s(\'starts_at\').',
+                $this->getName() ?? 'field_name',
+                $method,
+            ));
+        }
+
+        return $field;
     }
 
     private function boundsTimezone(): ?string

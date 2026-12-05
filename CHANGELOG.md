@@ -2,6 +2,16 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.27.0 - 2026-12-05
+* `Date::minDateFrom('starts_at')` and `Date::maxDateFrom('deadline_at')` send `minDateFrom` and `maxDateFrom`, so the
+  renderer limits the calendar to the days on or after (or on or before) the current value of another field. Next to a
+  fixed `minDate()` or `maxDate()` the stricter bound wins, and an empty or unreadable other field falls back to the fixed
+  bound or to no limit. Inside a repeater the name points to a field in the same row. An empty name throws an
+  `InvalidArgumentException`.
+* `->validateBounds()` checks a bound from another field on the server on its calendar day, the same as the renderer:
+  the day of the other field's value stays valid at any time. The `date-min` and `date-max` messages name the stricter
+  bound. Without `validateBounds()` the bound stays in the browser, so keep an `after:` or `after_or_equal:` rule for it.
+
 ## 1.26.11 - 2026-12-04
 * `Wysiwyg::editor()` loads the options of the chosen editor from `form-builder.wysiwyg.editors`. Before this
   `->editor('trix')` kept the options of the default editor, so a Trix field got the Quill toolbar. An editor without

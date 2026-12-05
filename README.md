@@ -116,6 +116,18 @@ that does not exist, or a route that needs parameters, throws an `InvalidArgumen
 day, an array takes `from`, an optional `to`, `variant` and `label`. Calling it again adds to the list. Marked days stay
 selectable; to block a day use `->disabledDates()`.
 
+## Min and max dates from another field
+
+`DateTime::make('ends_at')->minDateFrom('starts_at')` sends `minDateFrom: 'starts_at'`. The renderer disables every day
+before the day of the current `starts_at` value; that day itself stays selectable. `->maxDateFrom('deadline_at')` does
+the same for the days after. Next to a fixed `->minDate()` or `->maxDate()` the stricter of the two wins, and an empty or
+unreadable other field falls back to the fixed bound or to no limit. The other field's value is never changed. Inside a
+repeater the name points to a field in the same row.
+
+The bound is a calendar day, not a moment: an end time before the start time on the same day is allowed. Validate
+that with your own rule, such as `after:starts_at`. With `->validateBounds()` (or `dates.validate_bounds`) the server
+checks the same day bound as the renderer.
+
 ## Button icons
 
 `->icon('archive')` on a `Button`, `Submit` or `DeleteButton` sends `icon`: the name of an icon the renderer resolves
