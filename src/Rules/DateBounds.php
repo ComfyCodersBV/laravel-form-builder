@@ -10,6 +10,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use JsonSerializable;
+use TranquilTools\FormBuilder\CalendarDate;
 
 class DateBounds implements DataAwareRule, JsonSerializable, ValidationRule
 {
@@ -128,7 +129,7 @@ class DateBounds implements DataAwareRule, JsonSerializable, ValidationRule
 
     private function laterBound(?string $bound, ?string $linked): ?string
     {
-        if (is_null($linked) || (! is_null($bound) && self::datePrefixOf($bound) >= $linked)) {
+        if (is_null($linked) || (! is_null($bound) && CalendarDate::prefixOf($bound) >= $linked)) {
             return $bound;
         }
 
@@ -137,7 +138,7 @@ class DateBounds implements DataAwareRule, JsonSerializable, ValidationRule
 
     private function earlierBound(?string $bound, ?string $linked): ?string
     {
-        if (is_null($linked) || (! is_null($bound) && self::datePrefixOf($bound) <= $linked)) {
+        if (is_null($linked) || (! is_null($bound) && CalendarDate::prefixOf($bound) <= $linked)) {
             return $bound;
         }
 
@@ -150,7 +151,7 @@ class DateBounds implements DataAwareRule, JsonSerializable, ValidationRule
             return $this->compareMoments($value, $bound);
         }
 
-        return self::calendarDateOf($value) <=> self::datePrefixOf($bound);
+        return self::calendarDateOf($value) <=> CalendarDate::prefixOf($bound);
     }
 
     private function compareMoments(string $value, string $bound): int
@@ -169,7 +170,7 @@ class DateBounds implements DataAwareRule, JsonSerializable, ValidationRule
 
     private static function readableBound(?string $bound): ?string
     {
-        if (is_null($bound) || is_null(self::datePrefixOf($bound))) {
+        if (is_null($bound) || is_null(CalendarDate::prefixOf($bound))) {
             return null;
         }
 
@@ -183,19 +184,6 @@ class DateBounds implements DataAwareRule, JsonSerializable, ValidationRule
         }
 
         return preg_match(self::MOMENT_PATTERN, $bound, $matches) === 1 && isset($matches[4]);
-    }
-
-    private static function datePrefixOf(string $value): ?string
-    {
-        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $value, $matches) !== 1) {
-            return null;
-        }
-
-        if (! checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1])) {
-            return null;
-        }
-
-        return $matches[0];
     }
 
     private static function calendarDateOf(string $value): ?string

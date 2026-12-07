@@ -9,6 +9,7 @@ use DateTimeInterface;
 use Illuminate\Contracts\Validation\ValidationRule;
 use InvalidArgumentException;
 use JsonSerializable;
+use TranquilTools\FormBuilder\CalendarDate;
 
 class AvailableDate implements JsonSerializable, ValidationRule
 {
@@ -100,7 +101,7 @@ class AvailableDate implements JsonSerializable, ValidationRule
         $values = is_array($value) ? array_values($value) : [$value];
 
         foreach ($values as $item) {
-            $date = self::calendarDateOf($item);
+            $date = CalendarDate::prefixOf($item);
 
             if (! is_null($date) && $this->isDisabled($date)) {
                 $fail('form-builder::validation.date-unavailable')->translate();
@@ -151,26 +152,9 @@ class AvailableDate implements JsonSerializable, ValidationRule
         return $afterStart && $beforeEnd;
     }
 
-    private static function calendarDateOf(mixed $value): ?string
-    {
-        if (! is_string($value) || preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $value, $matches) !== 1) {
-            return null;
-        }
-
-        if (! checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1])) {
-            return null;
-        }
-
-        return $matches[0];
-    }
-
     private static function toDateString(mixed $date): string
     {
-        if ($date instanceof DateTimeInterface) {
-            return $date->format('Y-m-d');
-        }
-
-        $calendarDate = self::calendarDateOf($date);
+        $calendarDate = CalendarDate::fromDateOrPrefix($date);
 
         if (is_null($calendarDate)) {
             throw new InvalidArgumentException('A disabled date must be a Y-m-d string or a date object.');
