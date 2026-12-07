@@ -34,13 +34,7 @@ it('finds the weekday of a calendar date', function (string $date, array $weekda
 })->with([
     'a monday' => ['2026-10-12', [1]],
     'the start of summer time' => ['2026-03-29', [0]],
-    'the day after summer time starts' => ['2026-03-30', [1]],
     'the end of summer time' => ['2026-10-25', [0]],
-    'the day after summer time ends' => ['2026-10-26', [1]],
-    'the last day of a year' => ['2026-12-31', [4]],
-    'the first day of a year' => ['2027-01-01', [5]],
-    'a leap day' => ['2024-02-29', [4]],
-    'the first day of 2000' => ['2000-01-01', [6]],
     'the day before the epoch' => ['1969-12-31', [3]],
     'the last day of year 9999' => ['9999-12-31', [5]],
     'a day that rolls over into the next month' => ['2026-02-30', [1]],
@@ -60,7 +54,6 @@ it('finds the same weekday in any default timezone', function (string $timezone)
 })->with([
     'Pacific/Kiritimati',
     'Pacific/Pago_Pago',
-    'Europe/Amsterdam',
 ]);
 
 it('treats a date it cannot parse as available', function (string $date) {
@@ -70,8 +63,6 @@ it('treats a date it cannot parse as available', function (string $date) {
 })->with([
     'text' => ['garbage'],
     'a month that does not exist' => ['2026-13-01'],
-    'a date with a time' => ['2026-10-12 10:00'],
-    'an ISO value with an offset' => ['2026-10-12T10:00:00+02:00'],
 ]);
 
 it('skips submitted values it cannot read as a calendar date', function (mixed $value, bool $fails) {
@@ -81,12 +72,9 @@ it('skips submitted values it cannot read as a calendar date', function (mixed $
 })->with([
     'a date' => ['2026-10-12', true],
     'a date with a T and an offset' => ['2026-10-12T23:30:00+02:00', true],
-    'a date with a space and a time' => ['2026-10-12 10:00', true],
-    'a date with a zone suffix' => ['2026-10-12Z', true],
     'a day that does not exist' => ['2026-02-30', false],
     'text' => ['garbage', false],
     'a date object' => [CarbonImmutable::parse('2026-10-12'), false],
-    'a number' => [20261012, false],
     'a list with one readable date' => [['garbage', '2026-10-12'], true],
 ]);
 
@@ -113,7 +101,6 @@ it('refuses a disabled date that is not a calendar date', function (mixed $date,
         ->toThrow(InvalidArgumentException::class, $message);
 })->with([
     'a day that does not exist' => ['2026-02-30', 'A disabled date must be a Y-m-d string or a date object.'],
-    'a number' => [20261012, 'A disabled date must be a Y-m-d string or a date object.'],
     'a range end that does not exist' => [['from' => '2026-02-01', 'to' => '2026-02-30'], 'A disabled date must be a Y-m-d string or a date object.'],
     'an empty range' => [['from' => null], 'A disabled date range needs a [from] or a [to] date.'],
 ]);

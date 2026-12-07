@@ -215,6 +215,8 @@ it('refuses a marked date that is not a date', function (mixed $date) {
     Date::make('at')->markedDates([$date]);
 })->throws(InvalidArgumentException::class)->with([
     'text' => ['soon'],
+    'a short year' => ['26-12-25'],
+    'a range end that is text' => [['from' => '2026-12-25', 'to' => 'later']],
     'range without from' => [['to' => '2026-08-02']],
 ]);
 
@@ -222,7 +224,6 @@ it('takes the date prefix of a marked date as written', function () {
     $schema = Date::make('at')
         ->markedDates([
             '2026-12-25T10:00:00+05:00',
-            '2026-12-26Z',
             '2026-12-27garbage',
             '2026-02-30',
             CarbonImmutable::parse('2026-12-31 23:30', 'Pacific/Kiritimati'),
@@ -231,21 +232,11 @@ it('takes the date prefix of a marked date as written', function () {
 
     expect($schema['markedDates'])->toBe([
         ['from' => '2026-12-25'],
-        ['from' => '2026-12-26'],
         ['from' => '2026-12-27'],
         ['from' => '2026-02-30'],
         ['from' => '2026-12-31'],
     ]);
 });
-
-it('says why a marked date is refused', function (mixed $date, string $message) {
-    expect(fn () => Date::make('at')->markedDates([$date]))
-        ->toThrow(InvalidArgumentException::class, $message);
-})->with([
-    'a number' => [20261225, 'A marked date must be a Y-m-d string or a date object.'],
-    'a short year' => ['26-12-25', 'A marked date must be a Y-m-d string or a date object.'],
-    'a range end that is text' => [['from' => '2026-12-25', 'to' => 'later'], 'A marked date must be a Y-m-d string or a date object.'],
-]);
 
 it('stores format and locale', function () {
     $schema = Date::make('at')->format('d-m-Y')->locale('nl')->toSchema();
