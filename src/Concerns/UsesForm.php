@@ -17,6 +17,8 @@ trait UsesForm
      */
     private ?array $normalizedValidated = null;
 
+    private ?Validator $normalizedValidator = null;
+
     abstract protected function form(): FormConfig;
 
     /**
@@ -75,6 +77,13 @@ trait UsesForm
      */
     private function normalizedValidated(): array
     {
-        return $this->normalizedValidated ??= $this->builtForm()->normalizeValues($this->validator->validated());
+        if (! is_null($this->normalizedValidated) && $this->normalizedValidator === $this->validator) {
+            return $this->normalizedValidated;
+        }
+
+        $this->normalizedValidated = $this->builtForm()->normalizeValues($this->validator->validated());
+        $this->normalizedValidator = $this->validator;
+
+        return $this->normalizedValidated;
     }
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use TranquilTools\FormBuilder\Tests\Fixtures\NormalizingForm;
 use TranquilTools\FormBuilder\Tests\Fixtures\NormalizingRequest;
 
 function postNormalizing(callable $respond): mixed
@@ -13,6 +14,8 @@ function postNormalizing(callable $respond): mixed
         'title' => 'Hello',
         'body' => '<p>Hi</p><script>alert(1)</script>',
         'price' => '1250',
+        'starts_at' => '2026-12-07T10:30:00+01:00',
+        'labels' => [' red ', 'red', 'blue'],
     ]);
 }
 
@@ -23,6 +26,8 @@ it('returns the normalized values from validated', function () {
             'title' => 'Hello',
             'body' => '<p>Hi</p>',
             'price' => 1250,
+            'starts_at' => '2026-12-07 09:30:00',
+            'labels' => ['red', 'blue'],
         ]);
 });
 
@@ -51,6 +56,8 @@ it('returns the normalized values from safe', function () {
                 'title' => 'Hello',
                 'body' => '<p>Hi</p>',
                 'price' => 1250,
+                'starts_at' => '2026-12-07 09:30:00',
+                'labels' => ['red', 'blue'],
             ],
             'only' => [
                 'body' => '<p>Hi</p>',
@@ -59,11 +66,12 @@ it('returns the normalized values from safe', function () {
 });
 
 it('keeps the values intact when the app normalizes them again', function () {
-    postNormalizing(fn (NormalizingRequest $request): array => $request->normalizedAgain())
-        ->assertOk()
-        ->assertExactJson([
-            'title' => 'Hello',
-            'body' => '<p>Hi</p>',
-            'price' => 1250,
-        ]);
+    $response = postNormalizing(fn (NormalizingRequest $request): array => [
+        'once' => $request->validated(),
+        'twice' => NormalizingForm::make()->normalizeValues($request->validated()),
+    ]);
+
+    expect($response->json('twice'))->toBe($response->json('once'))
+        ->and($response->json('twice.price'))->toBe(1250)
+        ->and($response->json('twice.starts_at'))->toBe('2026-12-07 09:30:00');
 });

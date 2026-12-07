@@ -9,7 +9,8 @@ All notable changes to `laravel-form-builder` will be documented in this file.
   `Translatable` likewise. `validated('key', $default)` and `safe(['key'])` keep the Laravel behaviour.
 * Behaviour change: `validated()` of such a request used to return the submitted values. A `Money` amount sent as
   `"1250"` now comes back as the integer `1250`, a `Date` with a `timezone()` comes back in the application timezone
-  as `Y-m-d H:i:s`, and an empty `Tags` field comes back as `[]`. Normalizing is idempotent, so code that already
+  as `Y-m-d H:i:s`, an empty `Tags` field comes back as `[]` and a `Translatable` value holds every locale, with
+  `null` for a locale that was not sent. Normalizing is idempotent, so code that already
   passes `validated()` through `$form->normalizeValues()` gets the same values as before.
 
 ## 1.29.0 - 2026-12-07
