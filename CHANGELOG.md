@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.27.2 - 2026-12-07
+* A field with the same condition as its `Section`, `Step` or `Repeater`, or a field whose condition chain repeats the
+  condition of an enclosing section, got the same `exclude_unless:...` rule twice in `getRules()`. Each exclusion now
+  appears once, in the order it was first added. Rules without duplicates are unchanged.
+
 ## 1.27.0 - 2026-12-05
 * `Date::minDateFrom('starts_at')` and `Date::maxDateFrom('deadline_at')` send `minDateFrom` and `maxDateFrom`, so the
   renderer limits the calendar to the days on or after (or on or before) the current value of another field. Next to a
