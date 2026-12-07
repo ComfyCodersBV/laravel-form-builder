@@ -170,9 +170,9 @@ Wysiwyg::make('body')->sanitize()
 
 The rules of the field see the submitted html. The sanitised html is what `$form->validate()` and
 `$form->normalizeValues()` return, also for a `Wysiwyg` inside a `Repeater` or `Translatable`. So `required` passes for
-`<script>alert(1)</script>` and the field still returns `''`. A `FormRequest` with `UsesForm` gets the submitted html
-from `$request->validated()`: pass it through `$form->normalizeValues()` before you store it. `null`, `''` and values
-that are not a string are returned unchanged.
+`<script>alert(1)</script>` and the field still returns `''`. A `FormRequest` with `UsesForm` returns the sanitised
+html from `$request->validated()` and `$request->safe()` as well. `null`, `''` and values that are not a string are
+returned unchanged.
 
 The default allowlist keeps what Quill and Trix produce: `p`, `div`, `h1` to `h3`, `blockquote`, `pre`, `code`, `ul`,
 `ol`, `li`, `span`, `strong`, `b`, `em`, `i`, `u`, `s`, `del`, `sub`, `sup` and `br`. Links keep `href`, `rel` and
@@ -228,6 +228,12 @@ class BookingRequest extends FormRequest
     }
 }
 ```
+
+`$request->validated()` and `$request->safe()` return the values normalized by the form, like
+`$form->normalizeValues()`: sanitised `Wysiwyg` html, `Money` as an integer or `null`, a `Date` with a `timezone()` in
+the application timezone, `Tags` as a list, and the fields inside a `Repeater` or `Translatable` likewise.
+`validated('key', $default)` and `safe(['key'])` work as in Laravel. The values are normalized once per request.
+Passing them through `$form->normalizeValues()` again changes nothing, so code that still does so keeps working.
 
 ## Error bags
 
