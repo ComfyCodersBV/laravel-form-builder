@@ -5,30 +5,21 @@ declare(strict_types=1);
 namespace {{ namespace }};
 
 use {{ namespacedForm }};
-use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use TranquilTools\FormBuilder\Concerns\UsesForm;
+use TranquilTools\FormBuilder\FormConfig;
 
 class {{ class }} extends FormRequest
 {
+    use UsesForm;
+
     public function authorize(): bool
     {
         return true;
     }
 
-    public function rules(): array
+    protected function form(): FormConfig
     {
-        return {{ form }}::rules();
-    }
-
-    public function attributes(): array
-    {
-        return {{ form }}::attributes();
-    }
-
-    protected function failedValidation(Validator $validator): void
-    {
-        $this->errorBag = {{ form }}::errorBag() ?? $this->errorBag;
-
-        parent::failedValidation($validator);
+        return {{ form }}::make();
     }
 }

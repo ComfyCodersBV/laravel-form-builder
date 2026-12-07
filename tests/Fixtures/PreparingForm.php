@@ -8,6 +8,7 @@ use TranquilTools\FormBuilder\AbstractForm;
 use TranquilTools\FormBuilder\Fields\Repeater;
 use TranquilTools\FormBuilder\Fields\Tags;
 use TranquilTools\FormBuilder\Fields\Text;
+use TranquilTools\FormBuilder\Fields\Wysiwyg;
 
 class PreparingForm extends AbstractForm
 {
@@ -19,6 +20,7 @@ class PreparingForm extends AbstractForm
             Repeater::make('rows')->fields([
                 Tags::make('labels'),
             ]),
+            Wysiwyg::make('body')->sanitize(),
         ];
     }
 }

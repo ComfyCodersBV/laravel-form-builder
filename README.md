@@ -215,7 +215,8 @@ A config that you build from scratch cuts input off at 20,000 characters, Symfon
 were added. So `->required()->rules(['string'])` reports "is required" for an empty field, not the `string` message.
 
 `TranquilTools\FormBuilder\Concerns\UsesForm` builds the form once and answers both `rules()` and `attributes()` of a
-`FormRequest` from it:
+`FormRequest` from it. `php artisan make:form-request BookingRequest --form=BookingForm` generates a request like this, plus an
+`authorize()` that returns `true`:
 
 ```php
 class BookingRequest extends FormRequest
@@ -256,7 +257,7 @@ protected function prepareForValidation(): void
 
 `$form->errorBag('newsletter')` sends `errorBag` in the schema and makes `validate()` put its errors in that bag, so
 two forms with the same field names on one page keep their errors apart. Without a bag the errors stay in the default
-bag. A `FormRequest` with `UsesForm`, and one made by `make:form-request`, uses the bag of its form too.
+bag. A `FormRequest` with `UsesForm`, such as one made by `make:form-request`, uses the bag of its form too.
 
 ## Namespace
 
