@@ -6,6 +6,9 @@ namespace TranquilTools\FormBuilder;
 
 use DateTimeInterface;
 
+/**
+ * @internal
+ */
 final class CalendarDate
 {
     private const PREFIX_PATTERN = '/^(\d{4})-(\d{2})-(\d{2})/';
