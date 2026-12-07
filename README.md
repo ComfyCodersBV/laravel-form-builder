@@ -91,6 +91,10 @@ an integer or `null`.
 `getAttributes()` names the sub-fields of each row as well: with `labelsAsAttributes()` a sub-field `name` labelled
 "Name" adds `'rows.*.name' => 'Name'`.
 
+`->uniqueInRepeater()` on a `Select` in a repeater row sends `uniqueInRepeater: true`, so the renderer hides an option
+that another row already chose in the same field. It adds no rule: to refuse a value chosen twice on the server, add
+`distinct` to the sub-field yourself (`->rules(['distinct'])`). `->uniqueInRepeater(false)` removes the flag again.
+
 ## Date display format
 
 `'dates' => ['display_format' => 'DD-MM-YYYY']` in `config/form-builder.php` sends that `format` for every `Date` and

@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.28.0 - 2026-12-07
+* `Select::uniqueInRepeater()` sends `uniqueInRepeater: true` in the schema, so the renderer hides an option from a
+  select in a repeater row once another row chose it in the same field. The row's own value stays visible. It works
+  with `multiple()`, `optionGroups()`, `searchable()` and `if()`. It is a help in the form only and adds no rule: add
+  `distinct` to refuse a value chosen twice. `uniqueInRepeater(false)` removes the flag.
+
 ## 1.27.5 - 2026-12-07
 * `DependentOption` and `DisabledOption` share the check of each submitted option through the internal
   `RejectsOptions` trait, which adds the protected `failOnRejectedOption()` to both rules. No behaviour change.

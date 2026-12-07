@@ -212,6 +212,19 @@ class Select extends BaseField
         return $this;
     }
 
+    public function uniqueInRepeater(bool $unique = true): static
+    {
+        if ($unique) {
+            $this->attributes['uniqueInRepeater'] = true;
+
+            return $this;
+        }
+
+        unset($this->attributes['uniqueInRepeater']);
+
+        return $this;
+    }
+
     public function toSchema(): array
     {
         $schema = $this->optionsSchema(parent::toSchema());
