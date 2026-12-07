@@ -2,6 +2,19 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.31.0 - 2026-12-07
+* `FormConfig::prepareInput($request)` applies the per-field preparation of `validate()` to a request and returns it:
+  `uppercase()` on a `Text`, a `Tags` string split into a list and the fields inside a `Repeater` row.
+* A `FormRequest` with `UsesForm` prepares its input before the rules run, as `$form->validate()` does. A `Tags` value
+  sent as `"a, b"` now passes the `array` rule, and `uppercase()` applies before the rules. A request with its own
+  `prepareForValidation()` calls `$this->prepareFormInput()` to keep this.
+* Behaviour change: such a request used to validate and return the submitted values as sent. A `Text` with
+  `uppercase()` now reaches the rules and `validated()` in capitals, and a `Tags` string arrives as a list.
+* `make:form-request` generates a request that uses `UsesForm` and returns the form from `form()`, next to
+  `authorize()`. It gets the rules, attribute names, error bag, input preparation and normalized `validated()` of its
+  form. A request generated before keeps working without the input preparation and normalization. Switch it to
+  `UsesForm` by hand to get them. A published `stubs/form-request.stub` keeps generating the old request.
+
 ## 1.30.0 - 2026-12-07
 * A `FormRequest` with `UsesForm` returns normalized values from `$request->validated()` and `$request->safe()`, as
   `$form->validate()` and `$form->normalizeValues()` do: sanitised `Wysiwyg` html, `Money` as an integer or `null`, a
