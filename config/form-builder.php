@@ -142,6 +142,10 @@ return [
                 'blockquote',
             ],
         ],
+
+        'sanitize' => false,
+
+        'sanitizer' => null,
     ],
 
     'key_value' => [

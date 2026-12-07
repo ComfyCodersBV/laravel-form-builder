@@ -23,7 +23,7 @@ version stream, no duplication.
 |                           |                                                                                            |
 |---------------------------|--------------------------------------------------------------------------------------------|
 | `src/`                    | `AbstractForm`, `FormConfig`, every field type (also `Step` for multi-step forms), validation rules, the `make:form` commands |
-| `config/form-builder.php` | theme, required indicator, date display format, timezone, week start and week numbers, WYSIWYG defaults, reCAPTCHA and key-value settings |
+| `config/form-builder.php` | theme, required indicator, date display format, timezone, week start and week numbers, WYSIWYG defaults and sanitising, reCAPTCHA and key-value settings |
 | `resources/lang/`         | translations used by PHP-side field labels                                                 |
 | `stubs/`                  | templates for the generator commands                                                       |
 
@@ -156,6 +156,57 @@ breaking the chain. Setters such as `->help()` do not take `null`:
 Password::make('password')
     ->when($hasPassword, fn (Password $field) => $field->help('The stored password is kept.'));
 ```
+
+## Sanitising WYSIWYG html
+
+A `Wysiwyg` field stores the html its editor submits as is, so render it only after you cleaned it. `->sanitize()` lets
+the field clean it on the server with [symfony/html-sanitizer](https://symfony.com/doc/current/html_sanitizer.html).
+`'wysiwyg' => ['sanitize' => true]` in `config/form-builder.php` turns it on for every `Wysiwyg` field, and
+`->sanitize(false)` turns it off for one field again. It is off by default, so nothing changes until you opt in.
+
+```php
+Wysiwyg::make('body')->sanitize()
+```
+
+The rules of the field see the submitted html. The sanitised html is what `$form->validate()` and
+`$form->normalizeValues()` return, also for a `Wysiwyg` inside a `Repeater` or `Translatable`. So `required` passes for
+`<script>alert(1)</script>` and the field still returns `''`. A `FormRequest` with `UsesForm` gets the submitted html
+from `$request->validated()`: pass it through `$form->normalizeValues()` before you store it. `null`, `''` and values
+that are not a string are returned unchanged.
+
+The default allowlist keeps what Quill and Trix produce: `p`, `div`, `h1` to `h3`, `blockquote`, `pre`, `code`, `ul`,
+`ol`, `li`, `span`, `strong`, `b`, `em`, `i`, `u`, `s`, `del`, `sub`, `sup` and `br`. Links keep `href`, `rel` and
+`target`, with an `http`, `https`, `mailto` or `tel` link or a relative path. Images keep `src` and `alt`, with an
+`http` or `https` source, a relative path or a PNG, JPEG, GIF or WebP `data:image/` url. A protocol-relative url
+(`//example.com/a.png`) counts as a relative path and stays. A `class` keeps only Quill's alignment, indent, size, font
+and direction classes (`ql-align-center`, `ql-indent-1`, `ql-size-large`, `ql-font-serif`, `ql-direction-rtl`).
+Everything else goes: `script`, `style`, `iframe`, `object`, event handlers, `style` attributes (so Quill's text and
+background colours and the alignment of HugeRTE and Jodit too) and other classes. An element that is not on the list
+goes with its content, such as an `h4` or a `table`: add it to your own allowlist when an editor produces it. Content of
+any length is cleaned without being cut off.
+
+The sanitiser writes the html back in its own form: an empty element closes itself (`<br />`), `&nbsp;` becomes the
+character itself and characters such as `@`, `=` and `+` become entities. The html renders the same and a second pass
+changes nothing.
+
+Build your own allowlist with an `HtmlSanitizerConfig`, starting from the default or from scratch. `->sanitizer()` sets
+it for one field and turns sanitising on. `'wysiwyg' => ['sanitizer' => ...]` sets it for every field: an invokable
+class (resolved from the container) or a callable that returns the config. A closure in the config file breaks
+`php artisan config:cache`, so use the invokable class there. The field builds its sanitiser once and reads the config
+the first time it cleans a value.
+
+```php
+class ArticleSanitizerConfig
+{
+    public function __invoke(): HtmlSanitizerConfig
+    {
+        return Wysiwyg::defaultSanitizerConfig()->allowElement('hr');
+    }
+}
+```
+
+A config that you build from scratch cuts input off at 20,000 characters, Symfony's default. Call
+`->withMaxInputLength(-1)` on it to clean content of any length.
 
 ## Form requests
 

@@ -2,6 +2,22 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.29.0 - 2026-12-07
+* `Wysiwyg::sanitize()` cleans the submitted html on the server with `symfony/html-sanitizer`, now a dependency. The
+  sanitised html is what `validate()` and `normalizeValues()` return, the rules still see the submitted html.
+  `form-builder.wysiwyg.sanitize` turns it on for every field and `sanitize(false)` turns it off for one. It is off by
+  default, so nothing changes until you opt in.
+* The default allowlist keeps the markup of Quill and Trix: paragraphs, `div`, `h1` to `h3`, quotes, code, lists,
+  `span`, bold, italic, underline, strike, sub, sup, line breaks, links with an `http`, `https`, `mailto` or `tel` url
+  or a relative path, and images with an `http` or `https` source, a relative path or a PNG, JPEG, GIF or WebP
+  `data:image/` url. Of `class` only Quill's alignment, indent, size, font and direction classes stay. Scripts, styles,
+  frames, event handlers and `style` attributes go, and so does any other element with its content. Content of any
+  length is cleaned without being cut off.
+* `Wysiwyg::sanitizer(HtmlSanitizerConfig $config)` sets an own allowlist for one field and turns sanitising on.
+  `form-builder.wysiwyg.sanitizer` takes an invokable class or a callable that returns one for every field. Use the
+  class in the config file: a closure there breaks `config:cache`.
+  `Wysiwyg::defaultSanitizerConfig()` returns the default allowlist to build on.
+
 ## 1.28.2 - 2026-12-07
 * `SafeHref::isSafeFileUrl()` only accepts a `data:` url for a raster image: `png`, `jpeg`, `gif`, `webp`, `avif`, `bmp`
   or `x-icon`. A `data:image/svg+xml` url counted as safe in any case and with any parameters, so the current file of a
