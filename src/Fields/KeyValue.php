@@ -13,8 +13,6 @@ class KeyValue extends BaseField
         $this->rules([
             'array',
         ]);
-
-        $this->attributes['maskedKeyPattern'] = config('form-builder.key_value.masked_key_pattern', 'password|secret|token');
     }
 
     public function keyLabel(string $label): static
@@ -55,7 +53,7 @@ class KeyValue extends BaseField
     /**
      * Regex source (no delimiters, matched case-insensitively) used to detect which
      * row keys render their value input masked. Overrides the
-     * `vue-form-builder.key_value.masked_key_pattern` config default for this field.
+     * `form-builder.key_value.masked_key_pattern` config default for this field.
      */
     public function maskedKeyPattern(string $pattern): static
     {
@@ -111,5 +109,16 @@ class KeyValue extends BaseField
         $this->attributes['readonlyValueKeys'] = $keys;
 
         return $this;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function schemaAttributes(): array
+    {
+        return [
+            'maskedKeyPattern' => config('form-builder.key_value.masked_key_pattern', 'password|secret|token'),
+            ...parent::schemaAttributes(),
+        ];
     }
 }
