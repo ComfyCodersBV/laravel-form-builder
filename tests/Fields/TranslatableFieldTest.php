@@ -123,9 +123,12 @@ it('names an unknown locale after its upper-cased code', function () {
 
     expect($field->localeName('xx'))->toBe('XX')
         ->and($field->localeName('XX'))->toBe('XX')
-        ->and($field->localeName('xx_YY'))->toBe('XX_YY')
-        ->and($field->localeName('nl_BE'))->toBe('Dutch');
+        ->and($field->localeName('xx_YY'))->toBe('XX_YY');
 });
+
+it('names a locale that intl knows after its language', function () {
+    expect(Translatable::make('title')->localeName('nl_BE'))->toBe('Dutch');
+})->skip(! extension_loaded('intl'), 'Needs the intl extension.');
 
 it('takes locale names from the config', function () {
     config()->set('form-builder.translatable.locale_names', ['nl' => 'NL-BE']);
