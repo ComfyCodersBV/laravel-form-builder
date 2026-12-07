@@ -235,6 +235,23 @@ the application timezone, `Tags` as a list, and the fields inside a `Repeater` o
 `validated('key', $default)` and `safe(['key'])` work as in Laravel. The values are normalized once per validation.
 Passing them through `$form->normalizeValues()` again changes nothing, so code that still does so keeps working.
 
+Before the rules run, `UsesForm` prepares the input the way `$form->validate()` does: `uppercase()` on a `Text`, a
+`Tags` value sent as `"a, b"` split into a list, and the fields inside a `Repeater` row. A request that defines its own
+`prepareForValidation()` replaces the one of the trait, so it calls `$this->prepareFormInput()` itself:
+
+```php
+protected function prepareForValidation(): void
+{
+    $this->merge([
+        'slug' => Str::slug($this->input('title')),
+    ]);
+
+    $this->prepareFormInput();
+}
+```
+
+`$form->prepareInput($request)` does the same for any request.
+
 ## Error bags
 
 `$form->errorBag('newsletter')` sends `errorBag` in the schema and makes `validate()` put its errors in that bag, so

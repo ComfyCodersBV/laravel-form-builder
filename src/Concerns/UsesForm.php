@@ -60,6 +60,16 @@ trait UsesForm
         return $input->only($keys);
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->prepareFormInput();
+    }
+
+    protected function prepareFormInput(): void
+    {
+        $this->builtForm()->prepareInput($this);
+    }
+
     protected function failedValidation(Validator $validator): void
     {
         $this->errorBag = $this->builtForm()->getErrorBag() ?? $this->errorBag;
