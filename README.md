@@ -232,7 +232,7 @@ class BookingRequest extends FormRequest
 `$request->validated()` and `$request->safe()` return the values normalized by the form, like
 `$form->normalizeValues()`: sanitised `Wysiwyg` html, `Money` as an integer or `null`, a `Date` with a `timezone()` in
 the application timezone, `Tags` as a list, and the fields inside a `Repeater` or `Translatable` likewise.
-`validated('key', $default)` and `safe(['key'])` work as in Laravel. The values are normalized once per request.
+`validated('key', $default)` and `safe(['key'])` work as in Laravel. The values are normalized once per validation.
 Passing them through `$form->normalizeValues()` again changes nothing, so code that still does so keeps working.
 
 ## Error bags

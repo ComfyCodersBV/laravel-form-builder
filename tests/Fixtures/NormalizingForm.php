@@ -9,6 +9,7 @@ use TranquilTools\FormBuilder\Fields\Date;
 use TranquilTools\FormBuilder\Fields\Money;
 use TranquilTools\FormBuilder\Fields\Tags;
 use TranquilTools\FormBuilder\Fields\Text;
+use TranquilTools\FormBuilder\Fields\Translatable;
 use TranquilTools\FormBuilder\Fields\Wysiwyg;
 
 class NormalizingForm extends AbstractForm
@@ -21,6 +22,10 @@ class NormalizingForm extends AbstractForm
             Money::make('price')->rules(['required']),
             Date::make('starts_at')->enableTime()->timezone('Europe/Amsterdam'),
             Tags::make('labels'),
+            Translatable::make('name')->locales([
+                'nl',
+                'en',
+            ]),
         ];
     }
 }
