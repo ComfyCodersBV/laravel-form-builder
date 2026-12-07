@@ -13,25 +13,25 @@ final class CalendarDate
 {
     private const PREFIX_PATTERN = '/^(\d{4})-(\d{2})-(\d{2})/';
 
-    public static function prefixOf(mixed $value, bool $mustExist = true): ?string
+    public static function prefixOf(mixed $value): ?string
     {
         if (! is_string($value) || preg_match(self::PREFIX_PATTERN, $value, $matches) !== 1) {
             return null;
         }
 
-        if ($mustExist && ! checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1])) {
+        if (! checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1])) {
             return null;
         }
 
         return $matches[0];
     }
 
-    public static function fromDateOrPrefix(mixed $value, bool $mustExist = true): ?string
+    public static function fromDateOrPrefix(mixed $value): ?string
     {
         if ($value instanceof DateTimeInterface) {
             return $value->format('Y-m-d');
         }
 
-        return self::prefixOf($value, $mustExist);
+        return self::prefixOf($value);
     }
 }
