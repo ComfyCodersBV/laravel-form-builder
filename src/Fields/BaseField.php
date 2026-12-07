@@ -303,7 +303,10 @@ abstract class BaseField implements JsonSerializable
         return array_map(
             fn (array $fieldRules): array => [
                 ...$exclusions,
-                ...$fieldRules,
+                ...array_filter(
+                    $fieldRules,
+                    fn (mixed $rule): bool => ! in_array($rule, $exclusions, true),
+                ),
             ],
             $rules,
         );

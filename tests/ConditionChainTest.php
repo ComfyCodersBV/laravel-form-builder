@@ -109,3 +109,39 @@ it('does not follow a field name that two fields share', function () {
 
     expect($config->getRules()['tracking'])->toBe(['exclude_unless:carrier,other', 'required']);
 });
+
+it('adds an exclusion once when a field repeats the condition of its section', function () {
+    $config = FormConfig::make([
+        Radio::make('action')->options(['rebook' => 'Rebook', 'return' => 'Return']),
+        Section::make()->if('action', 'rebook')->fields([
+            Text::make('reason')->if('action', 'rebook')->rules(['required']),
+            Checkbox::make('express'),
+            Text::make('courier')->if('express', true)->rules(['required']),
+        ]),
+    ]);
+
+    expect($config->getRules())->toMatchArray([
+        'reason' => ['exclude_unless:action,rebook', 'required'],
+        'courier' => ['exclude_unless:action,rebook', 'exclude_unless:express,true,1', 'required'],
+    ]);
+});
+
+it('adds an exclusion once for nested sections and repeaters with the same condition', function () {
+    $config = FormConfig::make([
+        Radio::make('action')->options(['rebook' => 'Rebook', 'return' => 'Return']),
+        Section::make()->if('action', 'rebook')->fields([
+            Section::make()->if('action', 'rebook')->fields([
+                Text::make('reason')->rules(['required']),
+            ]),
+            Repeater::make('barrels')->if('action', 'rebook')->fields([
+                Text::make('kind')->rules(['required']),
+            ]),
+        ]),
+    ]);
+
+    expect($config->getRules())->toMatchArray([
+        'reason' => ['exclude_unless:action,rebook', 'required'],
+        'barrels' => ['exclude_unless:action,rebook', 'array'],
+        'barrels.*.kind' => ['exclude_unless:action,rebook', 'required'],
+    ]);
+});
