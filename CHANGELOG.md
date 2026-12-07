@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.27.2 - 2026-12-07
+* A field with the same condition as its `Section`, `Step` or `Repeater`, or a field whose condition chain repeats the
+  condition of an enclosing section, got the same `exclude_unless:...` rule twice in `getRules()`. Each exclusion now
+  appears once, in the order it was first added. Rules without duplicates are unchanged.
+
 ## 1.27.1 - 2026-12-07
 * Rendering a field no longer stores its defaults on the field. Before this a second `toSchema()` kept the values of the
   first render: the `Select`, `Number`, `Time`, `Submit`, `DeleteButton` and confirm `Button` labels stayed in the first

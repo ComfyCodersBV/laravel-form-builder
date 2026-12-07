@@ -54,8 +54,9 @@ A `Button` with `->emit('preview')` sends `emit`, so the renderer reports the cl
 `condition` expression for older renderers, and puts `exclude_unless:action,rebook` in front of the field's rules in
 `getRules()`, `validate()` and `UsesForm`. On a `Section` or `Step` the rule covers every field inside it, and inside a
 `Repeater` the other field is a sub-field of the same row (`exclude_unless:barrels.*.kind,full`). A field that depends
-on a hidden field is hidden too: the chain goes to `when.also` and into the rules. `->if('expression')` keeps working
-and adds no rule.
+on a hidden field is hidden too: the chain goes to `when.also` and into the rules. A condition that a field shares with
+an enclosing `Section`, `Step` or `Repeater` lands in its rules once. `->if('expression')` keeps working and adds no
+rule.
 
 ## Reserved field names
 
