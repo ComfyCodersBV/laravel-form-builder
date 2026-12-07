@@ -89,3 +89,26 @@ it('places a separator between options without making it a value', function () {
 it('adds no rule without disabled options', function () {
     expect(Select::make('unit')->options(['a' => 'A'])->getRules())->toBe([]);
 });
+
+it('fails a rejected option once with the translated in message', function (Select $select) {
+    try {
+        FormConfig::make([$select])->validate(Request::create('/', 'POST', [
+            'direction' => 'income',
+            'units' => ['2', '3'],
+        ]));
+        $this->fail('The rejected options passed.');
+    } catch (ValidationException $exception) {
+        expect($exception->errors())->toBe([
+            'units' => ['The selected units is invalid.'],
+        ]);
+    }
+})->with([
+    'disabled' => fn () => Select::make('units')->multiple()->options([
+        ['value' => 1, 'label' => 'Hall'],
+        ['value' => 2, 'label' => 'Attic', 'disabled' => true],
+        ['value' => 3, 'label' => 'Cellar', 'disabled' => true],
+    ]),
+    'dependent' => fn () => Select::make('units')->multiple()->optionsFor('direction', [
+        'income' => [1 => 'Hall'],
+    ]),
+]);

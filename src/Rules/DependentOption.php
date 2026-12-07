@@ -9,9 +9,12 @@ use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Str;
 use JsonSerializable;
+use TranquilTools\FormBuilder\Rules\Traits\RejectsOptions;
 
 class DependentOption implements DataAwareRule, JsonSerializable, ValidationRule
 {
+    use RejectsOptions;
+
     /** @var array<string, mixed> */
     protected array $data = [];
 
@@ -37,15 +40,12 @@ class DependentOption implements DataAwareRule, JsonSerializable, ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         $allowed = $this->allowedValues[$this->controllingValue($attribute)] ?? [];
-        $values = is_array($value) ? $value : [$value];
 
-        foreach ($values as $entry) {
-            if (! is_scalar($entry) || ! in_array((string) $entry, $allowed, true)) {
-                $fail('validation.in')->translate();
-
-                return;
-            }
-        }
+        $this->failOnRejectedOption(
+            $value,
+            fn (mixed $entry): bool => ! is_scalar($entry) || ! in_array((string) $entry, $allowed, true),
+            $fail,
+        );
     }
 
     protected function controllingValue(string $attribute): string
