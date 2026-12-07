@@ -218,6 +218,10 @@ it('refuses a marked date that is not a date', function (mixed $date) {
     'a short year' => ['26-12-25'],
     'a range end that is text' => [['from' => '2026-12-25', 'to' => 'later']],
     'range without from' => [['to' => '2026-08-02']],
+    'a day that does not exist' => ['2026-02-30'],
+    'a day that does not exist with a time' => ['2026-02-30 10:00'],
+    'a range end that does not exist' => [['from' => '2026-02-01', 'to' => '2026-02-30']],
+    'a month that does not exist' => ['2026-13-01'],
 ]);
 
 it('takes the date prefix of a marked date as written', function () {
@@ -225,7 +229,7 @@ it('takes the date prefix of a marked date as written', function () {
         ->markedDates([
             '2026-12-25T10:00:00+05:00',
             '2026-12-27garbage',
-            '2026-02-30',
+            '2028-02-29',
             CarbonImmutable::parse('2026-12-31 23:30', 'Pacific/Kiritimati'),
         ])
         ->toSchema();
@@ -233,7 +237,7 @@ it('takes the date prefix of a marked date as written', function () {
     expect($schema['markedDates'])->toBe([
         ['from' => '2026-12-25'],
         ['from' => '2026-12-27'],
-        ['from' => '2026-02-30'],
+        ['from' => '2028-02-29'],
         ['from' => '2026-12-31'],
     ]);
 });

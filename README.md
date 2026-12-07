@@ -118,8 +118,9 @@ field's own `->markedDatesUrl()` wins, and `->markedDatesUrl(null)` turns it off
 the host, and the route is resolved when the schema is built, so build forms after the routes are loaded. A route name
 that does not exist, or a route that needs parameters, throws an `InvalidArgumentException` from `toSchema()`.
 `->markedDates([...])` sends a fixed list in the same shape as `markedDates`: a `Y-m-d` string or date object marks one
-day, an array takes `from`, an optional `to`, `variant` and `label`. Calling it again adds to the list. Marked days stay
-selectable; to block a day use `->disabledDates()`.
+day, an array takes `from`, an optional `to`, `variant` and `label`. Calling it again adds to the list. A `from` or `to`
+that is not a date, or whose `Y-m-d` part is not a real day such as `2026-02-30`, throws an `InvalidArgumentException`.
+Marked days stay selectable; to block a day use `->disabledDates()`.
 
 ## Min and max dates from another field
 

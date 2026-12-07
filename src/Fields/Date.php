@@ -416,10 +416,10 @@ class Date extends BaseField
 
     private function markedDateString(mixed $date): string
     {
-        $calendarDate = CalendarDate::fromDateOrPrefix($date, mustExist: false);
+        $calendarDate = CalendarDate::fromDateOrPrefix($date);
 
         if (is_null($calendarDate)) {
-            throw new InvalidArgumentException('A marked date must be a Y-m-d string or a date object.');
+            throw new InvalidArgumentException('A marked date must be a real Y-m-d day or a date object.');
         }
 
         return $calendarDate;
