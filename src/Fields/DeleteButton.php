@@ -20,11 +20,19 @@ class DeleteButton extends Button
 
     public function toSchema(): array
     {
-        $this->label ??= trans('form-builder::buttons.delete');
-        $this->cancelLabel ??= trans('form-builder::buttons.cancel');
-        $this->confirmTitle ??= trans('form-builder::buttons.confirm-title');
-        $this->confirmMessage ??= trans('form-builder::buttons.confirm-message');
+        $schema = parent::toSchema();
+        $schema['label'] ??= trans('form-builder::buttons.delete');
 
-        return parent::toSchema();
+        return $schema;
+    }
+
+    protected function schemaConfirmTitle(): ?string
+    {
+        return parent::schemaConfirmTitle() ?? trans('form-builder::buttons.confirm-title');
+    }
+
+    protected function schemaConfirmMessage(): ?string
+    {
+        return parent::schemaConfirmMessage() ?? trans('form-builder::buttons.confirm-message');
     }
 }

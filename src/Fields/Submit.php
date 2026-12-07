@@ -31,8 +31,9 @@ class Submit extends Button
 
     public function toSchema(): array
     {
-        $this->label ??= trans('form-builder::buttons.save');
+        $schema = parent::toSchema();
+        $schema['label'] ??= trans('form-builder::buttons.save');
 
-        return parent::toSchema();
+        return $schema;
     }
 }

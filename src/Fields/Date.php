@@ -287,10 +287,6 @@ class Date extends BaseField
 
     public function toSchema(): array
     {
-        if ($this->attributes['touch'] ?? false) {
-            $this->attributes['clearable'] ??= ! in_array('required', $this->getRules(), true);
-        }
-
         $schema = array_merge(parent::toSchema(), array_filter([
             'format' => $this->attributes['format'] ?? $this->defaultDisplayFormat(),
             'disabledWeekdays' => $this->disabledWeekdays,
@@ -321,6 +317,22 @@ class Date extends BaseField
             'timezone' => $timezone,
             'serverTimezone' => $this->applicationTimezone(),
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function schemaAttributes(): array
+    {
+        $attributes = parent::schemaAttributes();
+
+        if (! ($attributes['touch'] ?? false)) {
+            return $attributes;
+        }
+
+        $attributes['clearable'] ??= ! in_array('required', $this->getRules(), true);
+
+        return $attributes;
     }
 
     private function linkedFieldName(string $field, string $method): string

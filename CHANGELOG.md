@@ -2,6 +2,15 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.27.1 - 2026-12-07
+* Rendering a field no longer stores its defaults on the field. Before this a second `toSchema()` kept the values of the
+  first render: the `Select`, `Number`, `Time`, `Submit`, `DeleteButton` and confirm `Button` labels stayed in the first
+  locale, and a touch `Date` or a `Time` made `required()` after a render still sent `clearable: true`. Values set by the
+  developer still win, and a single render sends the same schema as before.
+* New protected hooks `BaseField::schemaAttributes()`, `Button::schemaConfirmTitle()` and `Button::schemaConfirmMessage()`
+  build the rendered values. A subclass with a method of the same name must rename it. `Submit::getLabel()` and
+  `DeleteButton::getLabel()` stay `null` after a render when no label was set: the default only goes to the schema.
+
 ## 1.27.0 - 2026-12-05
 * `Date::minDateFrom('starts_at')` and `Date::maxDateFrom('deadline_at')` send `minDateFrom` and `maxDateFrom`, so the
   renderer limits the calendar to the days on or after (or on or before) the current value of another field. Next to a
