@@ -235,8 +235,9 @@ class Translatable extends BaseField
 
         if (class_exists(Locale::class)) {
             $name = Locale::getDisplayLanguage($locale, app()->getLocale());
+            $language = (string) Locale::getPrimaryLanguage($locale);
 
-            if ($name !== false && $name !== $locale) {
+            if ($name !== false && strtolower($name) !== strtolower($language)) {
                 return mb_convert_case(mb_substr($name, 0, 1), MB_CASE_UPPER).mb_substr($name, 1);
             }
         }

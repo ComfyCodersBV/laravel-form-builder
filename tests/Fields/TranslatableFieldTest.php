@@ -118,6 +118,15 @@ it('names every locale input after its label and locale', function () {
     expect($form->getAttributes()['title.nl'])->toBe('Title (Nederlands)');
 });
 
+it('names an unknown locale after its upper-cased code', function () {
+    $field = Translatable::make('title');
+
+    expect($field->localeName('xx'))->toBe('XX')
+        ->and($field->localeName('XX'))->toBe('XX')
+        ->and($field->localeName('xx_YY'))->toBe('XX_YY')
+        ->and($field->localeName('nl_BE'))->toBe('Dutch');
+});
+
 it('takes locale names from the config', function () {
     config()->set('form-builder.translatable.locale_names', ['nl' => 'NL-BE']);
 
