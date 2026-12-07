@@ -145,3 +145,23 @@ it('adds an exclusion once for nested sections and repeaters with the same condi
         'barrels.*.kind' => ['exclude_unless:action,rebook', 'required'],
     ]);
 });
+
+it('chains the conditions of sections nested in sections in tree order', function () {
+    $config = FormConfig::make([
+        Section::make()->if('action', 'rebook')->fields([
+            Section::make()->if('express', true)->fields([
+                Text::make('courier')->if('region', 'north'),
+            ]),
+            Text::make('region'),
+        ]),
+        Text::make('tracking')->if('courier', 'other')->rules(['required']),
+    ]);
+
+    expect($config->getRules()['tracking'])->toBe([
+        'exclude_unless:courier,other',
+        'exclude_unless:action,rebook',
+        'exclude_unless:express,true,1',
+        'exclude_unless:region,north',
+        'required',
+    ]);
+});
