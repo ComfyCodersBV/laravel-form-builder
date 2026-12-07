@@ -218,6 +218,35 @@ it('refuses a marked date that is not a date', function (mixed $date) {
     'range without from' => [['to' => '2026-08-02']],
 ]);
 
+it('takes the date prefix of a marked date as written', function () {
+    $schema = Date::make('at')
+        ->markedDates([
+            '2026-12-25T10:00:00+05:00',
+            '2026-12-26Z',
+            '2026-12-27garbage',
+            '2026-02-30',
+            CarbonImmutable::parse('2026-12-31 23:30', 'Pacific/Kiritimati'),
+        ])
+        ->toSchema();
+
+    expect($schema['markedDates'])->toBe([
+        ['from' => '2026-12-25'],
+        ['from' => '2026-12-26'],
+        ['from' => '2026-12-27'],
+        ['from' => '2026-02-30'],
+        ['from' => '2026-12-31'],
+    ]);
+});
+
+it('says why a marked date is refused', function (mixed $date, string $message) {
+    expect(fn () => Date::make('at')->markedDates([$date]))
+        ->toThrow(InvalidArgumentException::class, $message);
+})->with([
+    'a number' => [20261225, 'A marked date must be a Y-m-d string or a date object.'],
+    'a short year' => ['26-12-25', 'A marked date must be a Y-m-d string or a date object.'],
+    'a range end that is text' => [['from' => '2026-12-25', 'to' => 'later'], 'A marked date must be a Y-m-d string or a date object.'],
+]);
+
 it('stores format and locale', function () {
     $schema = Date::make('at')->format('d-m-Y')->locale('nl')->toSchema();
 
@@ -396,6 +425,15 @@ it('keeps enforcing a bound with a readable date prefix', function (string $boun
     'a long fraction, on time' => ['2026-10-12 09:00:00.1234567', '2026-10-12 09:01', true],
     'text after the date, the day before' => ['2026-10-12 next week', '2026-10-11 12:00', false],
 ]);
+
+it('drops a bound whose date prefix does not exist', function () {
+    $field = Date::make('on')->minDate('2026-02-30')->maxDate('2026-10-31 next week')->validateBounds();
+
+    expect($field->boundsRule()->getMin())->toBeNull()
+        ->and($field->boundsRule()->getMax())->toBe('2026-10-31 next week')
+        ->and(Validator::make(['on' => '2026-01-01'], ['on' => $field->getRules()])->passes())->toBeTrue()
+        ->and(Validator::make(['on' => '2026-11-01'], ['on' => $field->getRules()])->passes())->toBeFalse();
+});
 
 it('rejects a value it cannot read as a moment when the field has a time', function (string $value, bool $passes) {
     $field = DateTime::make('starts_at')->minDate('2026-10-12 09:00')->validateBounds();
