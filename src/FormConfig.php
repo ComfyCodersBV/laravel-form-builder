@@ -559,6 +559,11 @@ class FormConfig implements JsonSerializable
 
     protected function prepareForValidation(Request $request): Request
     {
+        return $this->prepareInput($request);
+    }
+
+    public function prepareInput(Request $request): Request
+    {
         $input = $request->input();
         $changedKeys = [];
 
