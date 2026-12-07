@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.27.3 - 2026-12-07
+* `Date::enableTime(false)` removes `enableTime` from the schema, the same as `range(false)` and `touchPicker(false)`.
+  Before this it left an earlier `enableTime()` in place, so `DateTime::make('at')->enableTime(false)` still showed a
+  time picker and validated as a date with a time.
+
 ## 1.27.2 - 2026-12-07
 * A field with the same condition as its `Section`, `Step` or `Repeater`, or a field whose condition chain repeats the
   condition of an enclosing section, got the same `exclude_unless:...` rule twice in `getRules()`. Each exclusion now
