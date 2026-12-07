@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.28.2 - 2026-12-07
+* `SafeHref::isSafeFileUrl()` only accepts a `data:` url for a raster image: `png`, `jpeg`, `gif`, `webp`, `avif`, `bmp`
+  or `x-icon`. A `data:image/svg+xml` url counted as safe in any case and with any parameters, so the current file of a
+  `File` or `Files` field could show an svg that runs a script. A `File` drops such a current file, a `Files` entry
+  keeps its name without the url.
+
 ## 1.28.1 - 2026-12-07
 * `Date::markedDates()` passed a date whose `Y-m-d` part is not a real day, such as `2026-02-30`, unchanged to the
   renderer, while `disabledDates()` and the min and max date rules refuse such a date. A marked date or range end

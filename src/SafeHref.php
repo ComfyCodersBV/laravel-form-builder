@@ -13,6 +13,8 @@ class SafeHref
         'tel',
     ];
 
+    private const SAFE_DATA_IMAGE_PATTERN = '/^data:image\/(png|jpeg|gif|webp|avif|bmp|x-icon)[;,]/i';
+
     public static function isSafe(mixed $href): bool
     {
         if (! is_string($href)) {
@@ -36,8 +38,14 @@ class SafeHref
 
     public static function isSafeFileUrl(mixed $url): bool
     {
-        if (is_string($url) && str_starts_with(strtolower(self::normalize($url)), 'data:image/')) {
-            return true;
+        if (! is_string($url)) {
+            return false;
+        }
+
+        $url = self::normalize($url);
+
+        if (str_starts_with(strtolower($url), 'data:')) {
+            return preg_match(self::SAFE_DATA_IMAGE_PATTERN, $url) === 1;
         }
 
         return self::isSafe($url);
