@@ -196,9 +196,45 @@ it('drops a current file url a browser would run as a script', function (string 
     'a leading form feed' => ["\x0cjavascript:alert(1)"],
 ]);
 
-it('keeps an image data url in any case', function () {
-    expect(File::make('avatar')->current('DATA:IMAGE/svg+xml;base64,PHN2Zz48L3N2Zz4=')->toSchema())
-        ->toHaveKey('currentUrl');
+it('keeps a raster image data url in any case', function (string $url) {
+    expect(File::make('avatar')->current($url)->toSchema()['currentUrl'])->toBe($url);
+})->with([
+    'png' => ['data:image/png;base64,AAAA'],
+    'upper case png' => ['DATA:IMAGE/PNG;base64,AAAA'],
+    'jpeg' => ['data:image/jpeg;base64,AAAA'],
+    'gif' => ['data:image/gif;base64,AAAA'],
+    'webp' => ['data:image/webp;base64,AAAA'],
+    'avif' => ['data:image/avif;base64,AAAA'],
+    'bmp' => ['data:image/bmp;base64,AAAA'],
+    'icon' => ['data:image/x-icon;base64,AAAA'],
+]);
+
+it('drops an svg data url that can carry a script', function (string $url) {
+    $schema = File::make('avatar')->current($url)->toSchema();
+
+    expect($schema)->not->toHaveKey('currentUrl')
+        ->and($schema)->not->toHaveKey('currentName');
+})->with([
+    'svg' => ['data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='],
+    'upper case svg' => ['DATA:image/SVG+xml;base64,PHN2Zz48L3N2Zz4='],
+    'svg with a charset' => ['data:image/svg+xml;charset=utf-8,<svg onload="alert(1)"/>'],
+    'svg after a leading space' => [' data:image/svg+xml,<svg/>'],
+    'svg with a tab inside the type' => ["data:image/sv\tg+xml,<svg/>"],
+    'svg without a subtype suffix' => ['data:image/svg,<svg/>'],
+    'png prefix of an svg type' => ['data:image/png+svg,<svg/>'],
+    'image type without data' => ['data:image/,<svg/>'],
+]);
+
+it('lists a current file without an svg data url', function () {
+    $schema = Files::make('attachments')
+        ->current([
+            ['key' => 'a', 'name' => 'a.svg', 'url' => 'data:image/svg+xml,<svg/>'],
+        ])
+        ->toSchema();
+
+    expect($schema['currentFiles'])->toBe([
+        ['key' => 'a', 'name' => 'a.svg'],
+    ]);
 });
 
 it('keeps a url given as a stringable on a current file', function () {
