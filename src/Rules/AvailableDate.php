@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace TranquilTools\FormBuilder\Rules;
 
+use Carbon\Exceptions\InvalidFormatException;
 use Closure;
 use DateTimeInterface;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 use JsonSerializable;
 use TranquilTools\FormBuilder\CalendarDate;
@@ -113,13 +115,13 @@ class AvailableDate implements JsonSerializable, ValidationRule
 
     public function isDisabled(string $date): bool
     {
-        $timestamp = strtotime($date.' 12:00:00 UTC');
+        $weekday = self::weekdayOf($date);
 
-        if ($timestamp === false) {
+        if (is_null($weekday)) {
             return false;
         }
 
-        if (in_array((int) gmdate('w', $timestamp), $this->weekdays, true)) {
+        if (in_array($weekday, $this->weekdays, true)) {
             return true;
         }
 
@@ -150,6 +152,15 @@ class AvailableDate implements JsonSerializable, ValidationRule
         $beforeEnd = ! isset($disabled['to']) || $date <= $disabled['to'];
 
         return $afterStart && $beforeEnd;
+    }
+
+    private static function weekdayOf(string $date): ?int
+    {
+        try {
+            return Carbon::parse($date.' 12:00:00 UTC')->dayOfWeek;
+        } catch (InvalidFormatException) {
+            return null;
+        }
     }
 
     private static function toDateString(mixed $date): string

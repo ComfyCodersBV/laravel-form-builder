@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.27.4 - 2026-12-07
+* The calendar date helpers of `Date`, `AvailableDate` and `DateBounds` share one internal helper, and the weekday of
+  a disabled date is read with Carbon. No behaviour change.
+
 ## 1.27.3 - 2026-12-07
 * `Date::enableTime(false)` removes `enableTime` from the schema, the same as `range(false)` and `touchPicker(false)`.
   Before this it left an earlier `enableTime()` in place, so `DateTime::make('at')->enableTime(false)` still showed a
