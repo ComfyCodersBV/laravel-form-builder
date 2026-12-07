@@ -13,7 +13,7 @@ use TranquilTools\FormBuilder\Fields\Select;
 use TranquilTools\FormBuilder\Fields\Submit;
 use TranquilTools\FormBuilder\Fields\Time;
 
-function renderedSchemaJson(BaseField $field): string
+function schemaDefaultsRenderedJson(BaseField $field): string
 {
     return json_encode($field->toSchema(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 }
@@ -21,8 +21,8 @@ function renderedSchemaJson(BaseField $field): string
 it('renders the same schema as before on every render', function (Closure $make, string $expected) {
     $field = $make();
 
-    expect(renderedSchemaJson($field))->toBe($expected)
-        ->and(renderedSchemaJson($field))->toBe($expected);
+    expect(schemaDefaultsRenderedJson($field))->toBe($expected)
+        ->and(schemaDefaultsRenderedJson($field))->toBe($expected);
 })->with([
     'select' => [
         fn () => Select::make('country')->options([
