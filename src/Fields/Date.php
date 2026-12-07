@@ -9,6 +9,7 @@ use Illuminate\Routing\Exceptions\UrlGenerationException;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 use Throwable;
+use TranquilTools\FormBuilder\CalendarDate;
 use TranquilTools\FormBuilder\Rules\AvailableDate;
 use TranquilTools\FormBuilder\Rules\DateBounds;
 
@@ -415,15 +416,13 @@ class Date extends BaseField
 
     private function markedDateString(mixed $date): string
     {
-        if ($date instanceof DateTimeInterface) {
-            return $date->format('Y-m-d');
+        $calendarDate = CalendarDate::fromDateOrPrefix($date, mustExist: false);
+
+        if (is_null($calendarDate)) {
+            throw new InvalidArgumentException('A marked date must be a Y-m-d string or a date object.');
         }
 
-        if (is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}/', $date, $matches) === 1) {
-            return $matches[0];
-        }
-
-        throw new InvalidArgumentException('A marked date must be a Y-m-d string or a date object.');
+        return $calendarDate;
     }
 
     private function defaultMarkedDatesUrl(): ?string
