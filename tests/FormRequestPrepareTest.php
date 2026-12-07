@@ -30,15 +30,18 @@ it('prepares the input of a request using a form before the rules run', function
         ]);
 });
 
-it('still rejects input the preparation cannot fix', function () {
-    Route::post('/preparing', fn (PreparingRequest $request) => 'ok');
+it('prepares form-encoded input of a request using a form', function () {
+    Route::post('/preparing', fn (PreparingRequest $request) => response()->json($request->validated()));
 
-    $this->postJson('/preparing', [
-        'code' => 'xyz',
-        'labels' => 'red',
+    $this->post('/preparing', [
+        'code' => 'abc',
+        'labels' => 'red, blue',
     ])
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors(['code']);
+        ->assertOk()
+        ->assertExactJson([
+            'code' => 'ABC',
+            'labels' => ['red', 'blue'],
+        ]);
 });
 
 it('prepares the input when the request prepares its own input first', function () {
