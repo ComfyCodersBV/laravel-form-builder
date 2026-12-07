@@ -22,7 +22,8 @@ it('toggles range mode', function () {
 });
 
 it('enables time selection', function () {
-    expect(Date::make('at')->enableTime()->toSchema()['enableTime'])->toBeTrue();
+    expect(Date::make('at')->enableTime()->toSchema()['enableTime'])->toBeTrue()
+        ->and(DateTime::make('at')->enableTime(false)->toSchema())->not->toHaveKey('enableTime');
 });
 
 it('stores min and max dates', function () {

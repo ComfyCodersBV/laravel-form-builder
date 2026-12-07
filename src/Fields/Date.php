@@ -48,9 +48,13 @@ class Date extends BaseField
 
     public function enableTime(bool $enable = true): static
     {
-        if ($enable) {
-            $this->attributes['enableTime'] = true;
+        if (! $enable) {
+            unset($this->attributes['enableTime']);
+
+            return $this;
         }
+
+        $this->attributes['enableTime'] = true;
 
         return $this;
     }

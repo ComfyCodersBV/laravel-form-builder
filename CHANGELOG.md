@@ -2,6 +2,17 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.27.3 - 2026-12-07
+* `Date::enableTime(false)` removes `enableTime` from the schema, the same as `range(false)` and `touchPicker(false)`.
+  Before this it left an earlier `enableTime()` in place, so `DateTime::make('at')->enableTime(false)` still showed a
+  time picker and validated as a date with a time.
+* `Translatable` names a locale that `intl` does not know after its upper-cased code, the same as without `intl`: `xx`
+  and `XX` give "XX", `xx_YY` gives "XX_YY". Before this `intl` echoed the language code back and the field turned it
+  into "Xx", so the validation attribute read "Title (Xx)". Known languages keep their `intl` name.
+* `KeyValue` reads the `form-builder.key_value.masked_key_pattern` default when the schema is built instead of in
+  `make()`. Before this a config change after `make()` was ignored. `->maskedKeyPattern()` still wins. The docblock of
+  `maskedKeyPattern()` names the right config key.
+
 ## 1.27.2 - 2026-12-07
 * A field with the same condition as its `Section`, `Step` or `Repeater`, or a field whose condition chain repeats the
   condition of an enclosing section, got the same `exclude_unless:...` rule twice in `getRules()`. Each exclusion now

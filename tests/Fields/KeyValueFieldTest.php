@@ -15,6 +15,14 @@ it('applies the masked key pattern from config by default', function () {
     expect(KeyValue::make('meta')->toSchema()['maskedKeyPattern'])->toBe('password|secret|token');
 });
 
+it('reads the masked key pattern from config when the schema is built', function () {
+    $field = KeyValue::make('meta');
+
+    config()->set('form-builder.key_value.masked_key_pattern', 'pin');
+
+    expect($field->toSchema()['maskedKeyPattern'])->toBe('pin');
+});
+
 it('overrides the masked key pattern', function () {
     expect(KeyValue::make('meta')->maskedKeyPattern('apikey|token')->toSchema()['maskedKeyPattern'])
         ->toBe('apikey|token');
