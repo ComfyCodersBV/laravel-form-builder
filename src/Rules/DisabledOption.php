@@ -7,9 +7,12 @@ namespace TranquilTools\FormBuilder\Rules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use JsonSerializable;
+use TranquilTools\FormBuilder\Rules\Traits\RejectsOptions;
 
 class DisabledOption implements JsonSerializable, ValidationRule
 {
+    use RejectsOptions;
+
     /**
      * @param  list<string>  $disabledValues
      */
@@ -19,15 +22,11 @@ class DisabledOption implements JsonSerializable, ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $values = is_array($value) ? $value : [$value];
-
-        foreach ($values as $entry) {
-            if (is_scalar($entry) && in_array((string) $entry, $this->disabledValues, true)) {
-                $fail('validation.in')->translate();
-
-                return;
-            }
-        }
+        $this->failOnRejectedOption(
+            $value,
+            fn (mixed $entry): bool => is_scalar($entry) && in_array((string) $entry, $this->disabledValues, true),
+            $fail,
+        );
     }
 
     /**
