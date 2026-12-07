@@ -33,10 +33,12 @@ final class FieldTree
         $flattened = [];
 
         foreach ($fields as $field) {
-            if ($field instanceof Section) {
+            $children = self::layoutChildren($field);
+
+            if (! is_null($children)) {
                 $flattened = [
                     ...$flattened,
-                    ...self::valueFields($field->getFields()),
+                    ...self::valueFields($children),
                 ];
 
                 continue;
@@ -50,5 +52,19 @@ final class FieldTree
         }
 
         return $flattened;
+    }
+
+    /**
+     * @internal
+     *
+     * @return list<BaseField>|null
+     */
+    public static function layoutChildren(BaseField $field): ?array
+    {
+        if (! $field instanceof Section) {
+            return null;
+        }
+
+        return $field->getFields();
     }
 }

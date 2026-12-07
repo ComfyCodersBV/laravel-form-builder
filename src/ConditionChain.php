@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace TranquilTools\FormBuilder;
 
 use TranquilTools\FormBuilder\Fields\BaseField;
-use TranquilTools\FormBuilder\Fields\Section;
 
 final class ConditionChain
 {
@@ -53,8 +52,10 @@ final class ConditionChain
                 ...$own,
             ];
 
-            if ($field instanceof Section) {
-                self::collect($field->getFields(), [...$sections, ...$own], $holders, $conditional, $counts);
+            $children = FieldTree::layoutChildren($field);
+
+            if (! is_null($children)) {
+                self::collect($children, [...$sections, ...$own], $holders, $conditional, $counts);
 
                 continue;
             }

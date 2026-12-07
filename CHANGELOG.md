@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.27.5 - 2026-12-07
+* `DependentOption` and `DisabledOption` share the check of each submitted option through the internal
+  `RejectsOptions` trait, which adds the protected `failOnRejectedOption()` to both rules. No behaviour change.
+* `FieldTree::valueFields()` and the condition chain find the fields inside a section through one internal
+  `FieldTree::layoutChildren()`. No behaviour change.
+
 ## 1.27.4 - 2026-12-07
 * The calendar date helpers of `Date`, `AvailableDate` and `DateBounds` share one internal helper, and the weekday of
   a disabled date is read with Carbon. No behaviour change.
