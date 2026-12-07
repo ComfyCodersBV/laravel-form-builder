@@ -2,6 +2,17 @@
 
 All notable changes to `laravel-form-builder` will be documented in this file.
 
+## 1.30.0 - 2026-12-07
+* A `FormRequest` with `UsesForm` returns normalized values from `$request->validated()` and `$request->safe()`, as
+  `$form->validate()` and `$form->normalizeValues()` do: sanitised `Wysiwyg` html, `Money` as an integer or `null`, a
+  `Date` with a `timezone()` in the application timezone, `Tags` as a list, and the fields inside a `Repeater` or
+  `Translatable` likewise. `validated('key', $default)` and `safe(['key'])` keep the Laravel behaviour.
+* Behaviour change: `validated()` of such a request used to return the submitted values. A `Money` amount sent as
+  `"1250"` now comes back as the integer `1250`, a `Date` with a `timezone()` comes back in the application timezone
+  as `Y-m-d H:i:s`, an empty `Tags` field comes back as `[]` and a `Translatable` value holds every locale, with
+  `null` for a locale that was not sent. Normalizing is idempotent, so code that already
+  passes `validated()` through `$form->normalizeValues()` gets the same values as before.
+
 ## 1.29.0 - 2026-12-07
 * `Wysiwyg::sanitize()` cleans the submitted html on the server with `symfony/html-sanitizer`, now a dependency. The
   sanitised html is what `validate()` and `normalizeValues()` return, the rules still see the submitted html.
